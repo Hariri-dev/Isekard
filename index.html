@@ -137,6 +137,18 @@ h2 { margin: 0; font-size: clamp(34px, 5vw, 60px); font-weight: 900; font-style:
 .plat h3 { margin: 0; font-size: 24px; font-weight: 900; font-style: italic; line-height: 1.1; } .plat-h p { margin: 2px 0 0; font-size: 14px; font-weight: 600; opacity: .8; }
 .plat ol { margin: 0; padding: 0 0 0 22px; display: grid; gap: 9px; color: #e6dcff; font-size: 15.5px; flex: 1; align-content: start; } .plat ol li::marker { font-weight: 900; color: var(--gold); }
 .plat-meta { margin: 0; font-size: 14px; font-weight: 700; color: var(--gold); } .plat .btn { align-self: stretch; text-align: center; }
+/* cambios del juego: línea de tiempo con notas de pergamino */
+.log { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 26px; position: relative; }
+.log::before { content: ''; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; background: linear-gradient(var(--gold), rgba(255, 215, 106, 0)); }
+.log-it { position: relative; display: grid; grid-template-columns: 190px 1fr; gap: 22px; padding-left: 34px; align-items: start; }
+.log-it::before { content: ''; position: absolute; left: 0; top: 5px; width: 16px; height: 16px; rotate: 45deg; background: var(--gold); border: 2px solid var(--ink); box-shadow: 0 0 14px rgba(255, 215, 106, .7); }
+.log-when time { display: block; font-weight: 800; font-size: 17px; color: var(--gold); } .log-when span { display: inline-block; margin-top: 6px; padding: 2px 11px; border-radius: 999px; border: 1.5px solid var(--line); font-weight: 700; font-size: 13px; }
+.log-note { padding: 20px 24px; border-radius: 6px 18px 6px 18px; color: #2a1650; background: radial-gradient(ellipse at 40% 30%, #fbf4ff, #ead9f4 70%, #d9c2ea); box-shadow: 0 12px 26px rgba(8, 2, 40, .4); max-width: 70ch; }
+.log-note h3 { margin: 0 0 6px; font-size: 22px; font-weight: 900; font-style: italic; color: #4a2a9a; line-height: 1.15; } .log-note p { margin: 0 0 6px; } .log-note ul { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 5px; } .log-note li::marker { color: #6a45d8; }
+#logMore[hidden] { display: none; }
+.log-none { padding: 10px 0; font-weight: 600; opacity: .85; }
+@media (max-width: 700px) { .log-it { grid-template-columns: 1fr; gap: 8px; } }
+.plat-alt { align-self: center; font-size: 14px; font-weight: 700; color: var(--sakura); }
 #descargar .fine { margin-top: 22px; max-width: 80ch; }
 footer { padding: 34px clamp(16px, 5vw, 64px) 46px; display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: baseline; background: #0f0930; font-size: 14px; color: #bfb3e6; } footer b { color: var(--gold); font-style: italic; font-size: 18px; } footer a { font-weight: 700; margin-right: 14px; }
 
@@ -166,6 +178,7 @@ footer { padding: 34px clamp(16px, 5vw, 64px) 46px; display: flex; flex-wrap: wr
   <a class="brand" href="#inicio" data-go="inicio" data-name>ISEKARD</a>
   <nav id="nav" aria-label="Secciones">
     <a href="#cartas" data-go="cartas" data-t="navCards"></a>
+    <a href="#cambios" data-go="cambios" data-t="navLog"></a>
     <a href="#codigos" data-go="codigos" data-t="navCodes"></a>
     <a href="#donar" data-go="donar" data-t="navDonate"></a>
     <a href="#descargar" data-go="descargar" data-t="navDownload"></a>
@@ -215,7 +228,15 @@ footer { padding: 34px clamp(16px, 5vw, 64px) 46px; display: flex; flex-wrap: wr
   </div>
 </section>
 
-<section id="codigos" class="sec alt">
+<section id="cambios" class="sec alt">
+  <div class="wrap">
+    <h2 data-t="chT"></h2><p class="sub" data-t="chS"></p>
+    <ol class="log" id="log"></ol>
+    <button type="button" class="btn ghost sm" id="logMore" hidden data-t="chMore"></button>
+  </div>
+</section>
+
+<section id="codigos" class="sec">
   <div class="wrap">
     <h2 data-t="codesT"></h2><p class="sub" data-t="codesS"></p>
     <div class="ema-row" id="codes"></div>
@@ -223,7 +244,7 @@ footer { padding: 34px clamp(16px, 5vw, 64px) 46px; display: flex; flex-wrap: wr
   </div>
 </section>
 
-<section id="donar" class="sec">
+<section id="donar" class="sec alt">
   <div class="wrap donate">
     <div class="box" aria-hidden="true"><div class="coin c1"></div><div class="coin c2"></div><div class="coin c3"></div><div class="chestbox"></div></div>
     <div>
@@ -235,7 +256,7 @@ footer { padding: 34px clamp(16px, 5vw, 64px) 46px; display: flex; flex-wrap: wr
   </div>
 </section>
 
-<section id="descargar" class="sec alt">
+<section id="descargar" class="sec">
   <div class="wrap">
     <h2 data-t="dlT"></h2><p class="sub" data-t="dlS"></p>
     <div class="plats" id="plats"></div>
@@ -283,8 +304,29 @@ window.SNAPO_WEB = {
   // Vacío (''): los botones de móvil dicen "Disponible pronto".
   movil: 'jugar/index.html',
 
+  // APK PARA ANDROID (opcional). Si tienes un archivo .apk del juego (mira COMO-PONER-DESCARGAS-Y-DONACIONES-EN-LA-WEB.txt,
+  // parte "APK"), súbelo junto a esta página y escribe aquí su nombre, por ejemplo 'ISEKARD.apk'. La tarjeta de Android
+  // pasará a tener el botón "Descargar APK". Vacío (''): Android se instala desde el navegador.
+  apk: '',
+
   // ARTE PROPIO. Pon true solo si subes también la carpeta "art" junto a esta página.
   arte: false,
+
+  // CAMBIOS DEL JUEGO (sección "Cambios" de la página). Para añadir uno, copia un bloque { ... }, y pégalo
+  // el primero de la lista. Los textos pueden ir solo en español ('texto') o en los dos idiomas
+  // ({ es: 'texto', en: 'text' }). La fecha va como 'AAAA-MM-DD'. "version" y "texto" se pueden quitar.
+  cambios: [
+    {
+      fecha: '2026-12-06',
+      version: '1.1',
+      titulo: { es: 'Nuevo icono de los créditos', en: 'New credits icon' },
+      texto: { es: 'La moneda de oro de los créditos estrena diseño.', en: 'The gold coin used for credits has a new design.' },
+      puntos: [
+        { es: 'Ahora es una moneda vista de frente con la estrella de ISEKARD grabada.', en: 'It is now a front-facing coin engraved with the ISEKARD star.' },
+        { es: 'Se ve igual en el inicio, la tienda, las recompensas y el pase.', en: 'It looks the same on the home screen, the shop, rewards and the pass.' }
+      ]
+    }
+  ],
 
   // DONACIONES. Pega la dirección de tu página de donaciones (Ko-fi, PayPal.me, Patreon...).
   // Las que estén vacías no se muestran. Si todas están vacías, la página dice que aún no están abiertas.
@@ -521,15 +563,40 @@ window.SNAPO_CARTAS_NUEVAS = [
 
 </script>
 <script type="text/plain" id="lib-contenido">
-// CONTENIDO DEL JUEGO (cartas nuevas, cambios, fichas, zonas, bordes, skins, avatares, fondos, ofertas, sobres y buzón)
-// Este archivo lo escribe el EDITOR (EDITOR.exe o editor.html). No hace falta tocarlo a mano.
-// Para publicar una actualización: abre el editor, cambia lo que quieras, sube el número de versión y pulsa "Guardar contenido.js".
+// CONTENIDO DEL JUEGO · generado por el editor (EDITOR.bat). Para cambiarlo, abre el editor.
 window.SNAPO_CONTENIDO = {
- "version": 1,
+ "version": 5,
  "servidor": {
   "url": "https://repiuimyfadsybxafpff.supabase.co",
   "clave": "sb_publishable_0ZYPXE7Me8xqwU203PMX4g_uUreDHEF"
- }
+ },
+ "cambios": {
+  "ne01": {
+   "coste": 1,
+   "nombre": "Vega",
+   "titulo": "Guardiana del primer destello",
+   "poder": 1
+  }
+ },
+ "zonas": [
+  {
+   "id": "prado",
+   "nombre": "Prado Tranquilo",
+   "texto": "Sin efecto."
+  }
+ ],
+ "buzon": [
+  {
+   "titulo": "Gracias jugadores",
+   "texto": "Gracias por jugar. ",
+   "secreto": "c0r1v6tqpb",
+   "regalo": {
+    "creditos": 100,
+    "boosters": 20
+   },
+   "id": "u75chl"
+  }
+ ]
 };
 
 </script>
@@ -1074,11 +1141,12 @@ const BORDERS = {
 // una skin nueva se dibuja como la skin que indique "como" y usa su propia imagen art/<carta>/<skin>.png si existe
 const SKALIAS = {}, SKNAMES = {};
 const ARTX = {}, FSC = { name: 1, text: 1 }; // ajustes de arte por carta (fondo, personaje recortado, 3D) y escala de las letras de la carta
+const MOVS = ['giro', 'brillo', 'latido']; // movimientos que el editor puede poner a un borde o a un reverso
 function packExtras(SKINS) { const PK = (typeof window !== 'undefined' && window.SNAPO_PACK) || {}, ok = id => /^[a-z][a-z0-9]{1,11}$/.test(String(id || '')), hex = x => /^#[0-9a-f]{6}$/i.test(String(x || ''));
   (Array.isArray(PK.bordes) ? PK.bordes : []).forEach(o => { if (!o || !ok(o.id)) return; const g = (Array.isArray(o.colores) ? o.colores : []).filter(hex), B0 = BORDERS[o.id];
-    if (B0) { if (B0.custom) return; /* un borde del juego: se le cambia el nombre, los colores, el brillo o el precio */ if (o.nombre) B0.es = B0.en = String(o.nombre); if (g.length >= 2) { for (let i = 0; g.length < 6; i++) g.push(g[i % 2 === 0 ? 0 : 1]); B0.g = g; } if (hex(o.brillo)) B0.c = o.brillo; if (o.precio !== '' && o.precio != null && +o.precio >= 0) B0.price = Math.round(+o.precio); return; }
+    if (B0) { if (B0.custom) return; /* un borde del juego: se le cambia el nombre, los colores, el brillo o el precio */ if (o.nombre) B0.es = B0.en = String(o.nombre); if (g.length >= 2) { for (let i = 0; g.length < 6; i++) g.push(g[i % 2 === 0 ? 0 : 1]); B0.g = g; } if (hex(o.brillo)) B0.c = o.brillo; if (o.precio !== '' && o.precio != null && +o.precio >= 0) B0.price = Math.round(+o.precio); if (MOVS.includes(o.movimiento)) B0.anim = o.movimiento; return; }
     if (g.length < 2) return; for (let i = 0; g.length < 6; i++) g.push(g[i % 2 === 0 ? 0 : 1]);
-    BORDERS[o.id] = { es: String(o.nombre || o.id), en: String(o.nombre || o.id), g, c: hex(o.brillo) ? o.brillo : '#ffffff', deco: BORDERS[o.adorno] && !BORDERS[o.adorno].custom ? o.adorno : 'liso', price: Math.max(0, Math.round(+o.precio || 0)), custom: true }; });
+    BORDERS[o.id] = { es: String(o.nombre || o.id), en: String(o.nombre || o.id), g, c: hex(o.brillo) ? o.brillo : '#ffffff', deco: BORDERS[o.adorno] && !BORDERS[o.adorno].custom ? o.adorno : 'liso', price: Math.max(0, Math.round(+o.precio || 0)), custom: true, anim: MOVS.includes(o.movimiento) ? o.movimiento : '' }; });
   (Array.isArray(PK.skins) ? PK.skins : []).forEach(o => { if (!o || !ok(o.id) || SKINS.includes(o.id)) return; SKALIAS[o.id] = ['gala', 'sombra', 'neon', 'verano'].includes(o.como) ? o.como : 'gala'; SKNAMES[o.id] = String(o.nombre || o.id); SKINS.push(o.id); });
   (Array.isArray(PK.arte) ? PK.arte : []).forEach(o => { if (!o || !o.carta) return; const key = o.skin && o.skin !== 'base' ? o.carta + '_' + o.skin : o.carta, X = ARTX[key] = ARTX[key] || {};
     if (o.img) { if (o.tipo === 'fondo') X.bg = o.img; else if (o.tipo === 'personaje') X.chr = o.img; else ART[key] = o.img; } if (o.d3) X.d3 = o.d3; if (isFinite(+o.escala) && +o.escala > 0) X.s = +o.escala; if (isFinite(+o.x) && +o.x) X.x = +o.x; if (isFinite(+o.y) && +o.y) X.y = +o.y; });
@@ -1309,15 +1377,22 @@ const BACKS = {
   magma: { es: 'Magma', en: 'Magma', c: ['#e0384e', '#5a0f28', '#ff9a6a', '#ffe45c'], f: 'brasa' }, glaciar: { es: 'Glaciar', en: 'Glacier', c: ['#cfe0ff', '#5a74d0', '#ffffff', '#7af0ff'], f: 'escarcha' },
   medianoche: { es: 'Medianoche', en: 'Midnight', c: ['#2c2640', '#0f0c22', '#c58aff', '#ff5fd0'], f: 'nebula' }, caramelo: { es: 'Caramelo', en: 'Candy', c: ['#ff8ac0', '#d0408a', '#fff0f8', '#7af0ff'], f: 'sol' },
 };
+// reversos del editor: uno nuevo (4 colores + emblema) o cambios sobre uno del juego (nombre, colores, emblema, movimiento)
+(function () { const PK = (typeof window !== 'undefined' && window.SNAPO_PACK) || {}, ok = id => /^[a-z][a-z0-9]{1,11}$/.test(String(id || '')), hex = x => /^#[0-9a-f]{6}$/i.test(String(x || ''));
+  (Array.isArray(PK.reversos) ? PK.reversos : []).forEach(o => { if (!o || !ok(o.id)) return; const c = (Array.isArray(o.colores) ? o.colores : []).filter(hex), B0 = BACKS[o.id], f = FACTIONS[o.emblema] ? o.emblema : null, an = MOVS.includes(o.movimiento) ? o.movimiento : '';
+    if (B0 && !B0.custom) { if (o.nombre) B0.es = B0.en = String(o.nombre); if (c.length >= 2) B0.c = [c[0], c[1], c[2] || c[0], c[3] || '#ffffff']; if (f) B0.f = f; if (an) B0.anim = an; return; }
+    if (c.length < 2) return; BACKS[o.id] = { es: String(o.nombre || o.id), en: String(o.nombre || o.id), c: [c[0], c[1], c[2] || c[0], c[3] || '#ffffff'], f: f || 'nebula', anim: an, custom: true }; });
+})();
 function back(kind) {
-  const b = BACKS[kind] || BACKS.estelar, [c1, c2, c3, c4] = b.c, u = 'r' + (++UID), ink = '#150d33'; let dots = '';
+  const b = BACKS[kind] || BACKS.estelar, [c1, c2, c3, c4] = b.c, u = 'r' + (++UID), ink = '#150d33', an = b.anim || ''; let dots = '';
   for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; dots += star4(+(150 + Math.cos(a) * 96).toFixed(1), +(200 + Math.sin(a) * 96).toFixed(1), i % 2 ? 7 : 11, i % 2 ? c3 : c4, .9); }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -40 328 454" class="cardsvg"><defs><linearGradient id="${u}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${lite(c1, .35)}"/><stop offset="1" stop-color="${dark(c1, .25)}"/></linearGradient>
     <radialGradient id="${u}b"><stop offset="0" stop-color="${lite(c2, .3)}"/><stop offset="1" stop-color="${c2}"/></radialGradient><pattern id="${u}p" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="14" fill="#fff"/></pattern></defs>
     <rect x="0" y="0" width="300" height="400" rx="24" fill="url(#${u}a)" stroke="${ink}" stroke-width="2.8"/><rect x="0" y="0" width="300" height="400" rx="24" fill="url(#${u}p)" opacity=".08"/>
     <rect x="16" y="16" width="268" height="368" rx="14" fill="url(#${u}b)" stroke="${ink}" stroke-width="2.2"/><rect x="26" y="26" width="248" height="348" rx="9" fill="none" stroke="${c3}" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" opacity=".8"/>
     <path d="M 150,70 L 250,200 L 150,330 L 50,200 Z" fill="${c1}" stroke="${ink}" stroke-width="2.2" opacity=".9"/><path d="M 150,92 L 232,200 L 150,308 L 68,200 Z" fill="none" stroke="${c3}" stroke-width="2"/>
-    ${dots}<circle cx="150" cy="200" r="46" fill="${c2}" stroke="${ink}" stroke-width="2.2"/><circle cx="150" cy="200" r="38" fill="none" stroke="${c4}" stroke-width="2"/><g transform="translate(150,200) scale(3.4)">${emblem(b.f, 0, 0, c4)}</g>
+    <g>${an === 'giro' ? '<animateTransform attributeName="transform" type="rotate" from="0 150 200" to="360 150 200" dur="16s" repeatCount="indefinite"/>' : ''}${dots}</g><circle cx="150" cy="200" r="46" fill="${c2}" stroke="${ink}" stroke-width="2.2"/><circle cx="150" cy="200" r="38" fill="none" stroke="${c4}" stroke-width="2">${an === 'latido' ? '<animate attributeName="r" values="38;44;38" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;.35;1" dur="1.8s" repeatCount="indefinite"/>' : ''}</circle><g transform="translate(150,200)"><g>${an === 'latido' ? '<animateTransform attributeName="transform" type="scale" values="1;1.14;1" dur="1.8s" repeatCount="indefinite"/>' : ''}<g transform="scale(3.4)">${emblem(b.f, 0, 0, c4)}</g></g></g>
+    ${an === 'brillo' ? `<clipPath id="${u}k"><rect x="0" y="0" width="300" height="400" rx="24"/></clipPath><g clip-path="url(#${u}k)"><path d="M -160,400 L -60,0 h 46 L -114,400 Z" fill="#fff" opacity=".32"><animateTransform attributeName="transform" type="translate" values="0 0;520 0;520 0" keyTimes="0;.45;1" dur="3.6s" repeatCount="indefinite"/></path></g>` : ''}
     ${star4(46, 50, 13, c3)}${star4(254, 350, 13, c3)}${star4(254, 50, 8, c4)}${star4(46, 350, 8, c4)}</svg>`;
 }
 
@@ -1352,7 +1427,7 @@ function svg(card, opt = {}) {
     dx3 = look.prop && look.armR !== 'chest' && look.armR !== 'mic' ? 26 : (look.armR === 'wave' || look.armR === 'raise' || look.armR === 'point') ? 20 : ((look.tilt || 0) >= 0 ? 14 : -14); }
   const breaks = cy + topOf(look) * k < 20;
   const defs = `
-    <linearGradient id="${u}fr" x1="0" y1="0" x2="1" y2="1">${(BD ? BORDERS[BD].g : fs >= 4 ? ['#fff6c0', '#f2b830', '#ff8ad0', '#fff6c0', '#7af0ff', '#f2b830'] : fs === 3 ? [lite(fr, .8), fr, dark(fr, .5), lite(fr, .6), fr, dark(fr, .45)] : [frL, fr, frD]).map((c, i, a) => `<stop offset="${(i / (a.length - 1)).toFixed(2)}" stop-color="${c}"/>`).join('')}</linearGradient>
+    <linearGradient id="${u}fr" x1="0" y1="0" x2="1" y2="1"${BD && BORDERS[BD].anim === 'brillo' ? ' spreadMethod="reflect"' : ''}>${BD && BORDERS[BD].anim ? { giro: '<animateTransform attributeName="gradientTransform" type="rotate" from="0 .5 .5" to="360 .5 .5" dur="5s" repeatCount="indefinite"/>', brillo: '<animateTransform attributeName="gradientTransform" type="translate" values="-.7 -.7;.7 .7;-.7 -.7" dur="4.5s" repeatCount="indefinite"/>', latido: '<animate attributeName="x2" values="1;.25;1" dur="2.4s" repeatCount="indefinite"/><animate attributeName="y2" values="1;.25;1" dur="2.4s" repeatCount="indefinite"/>' }[BORDERS[BD].anim] : ''}${(BD ? BORDERS[BD].g : fs >= 4 ? ['#fff6c0', '#f2b830', '#ff8ad0', '#fff6c0', '#7af0ff', '#f2b830'] : fs === 3 ? [lite(fr, .8), fr, dark(fr, .5), lite(fr, .6), fr, dark(fr, .45)] : [frL, fr, frD]).map((c, i, a) => `<stop offset="${(i / (a.length - 1)).toFixed(2)}" stop-color="${c}"/>`).join('')}</linearGradient>
     <linearGradient id="${u}nm" x1="0" y1="0" x2="0" y2="1"><stop offset=".25" stop-color="${f.name[0]}"/><stop offset="1" stop-color="${f.name[1]}"/></linearGradient>
     <linearGradient id="${u}vg" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="${ink}" stop-opacity="0"/><stop offset="1" stop-color="${ink}" stop-opacity=".55"/></linearGradient>
     <pattern id="${u}stp" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="10" fill="#fff"/></pattern>
@@ -1405,7 +1480,7 @@ function probeArt(keys) { // comprueba de 12 en 12 qué imágenes existen. Clave
     (function next(i) { if (i >= urls.length) return res(); const im = new Image(); im.onload = () => { ART[k] = im.src; res(); }; im.onerror = () => next(i + 1); im.src = urls[i]; })(0); });
   return (async () => { for (let i = 0; i < keys.length; i += 12) await Promise.all(keys.slice(i, i + 12).map(one)); })();
 }
-G.CARD = { ARTX, SKNAMES, SKALIAS, BORDERS, FINS, svg, FACTIONS, SCENES, probeArt, ART, badge, locSvg, star4, SKINS, applyVariant, portrait, BACKS, back };
+G.CARD = { MOVS, ARTX, SKNAMES, SKALIAS, BORDERS, FINS, svg, FACTIONS, SCENES, probeArt, ART, badge, locSvg, star4, SKINS, applyVariant, portrait, BACKS, back };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -1887,7 +1962,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const CFG = window.SNAPO_WEB || {}, DB = window.DB, CARD = window.CARD, CARDS = DB.CARDS.filter(c => !c.token), FAC = CARD.FACTIONS, okUrl = u => /^https?:\/\//.test(String(u || '')), okLink = u => okUrl(u) || /^[\w.\-\/ ]+$/.test(String(u || '')); // okLink: también un archivo o carpeta que está junto a la página
 const T = {
-  es: { navCards: 'Cartas', navCodes: 'Códigos', navDonate: 'Apoyar', navDownload: 'Descargar', heroA: 'ISEKARD', heroB: 'Cartas de otro mundo', heroLead: 'Cruza la puerta, reúne a tus personajes y gana dos de las tres zonas. Partidas cortas, mazos de 12 cartas y seis facciones para combinar.',
+  es: { navLog: 'Cambios', chT: 'Cambios del juego', chS: 'Lo último que ha cambiado en ISEKARD, de lo más nuevo a lo más antiguo.', chMore: 'Ver cambios anteriores', chNone: 'Todavía no hay cambios publicados.', chVer: 'Versión', navCards: 'Cartas', navCodes: 'Códigos', navDonate: 'Apoyar', navDownload: 'Descargar', heroA: 'ISEKARD', heroB: 'Cartas de otro mundo', heroLead: 'Cruza la puerta, reúne a tus personajes y gana dos de las tres zonas. Partidas cortas, mazos de 12 cartas y seis facciones para combinar.',
     ctaDownload: 'Descargar el juego', ctaCards: 'Ver las cartas', fCards: 'cartas', fFactions: 'facciones', fTurns: 'turnos por partida',
     cardsT: 'Cartas', cardsS: 'Todas las cartas del juego. Filtra por facción o por coste y pulsa una carta para ver su habilidad y sus skins.', searchL: 'Buscar carta', searchP: 'Buscar por nombre o habilidad', all: 'Todas', cost: 'Coste', count: n => n === 1 ? '1 carta' : n + ' cartas', noCards: 'Ninguna carta coincide con esos filtros.', clearF: 'Quitar filtros',
     power: 'Poder', faction: 'Facción', skinsL: 'Skins', prev: 'Anterior', next: 'Siguiente', close: 'Cerrar',
@@ -1895,10 +1970,10 @@ const T = {
     active: 'Activo', soon: 'Próximamente', expired: 'Caducado', copy: 'Copiar código', copied: 'Código copiado', until: d => 'Hasta el ' + d, from: d => 'Desde el ' + d, noEnd: 'Sin fecha de caducidad', hidden: 'Se revelará pronto', noCodes: 'Ahora mismo no hay códigos. Vuelve pronto: aparecerán aquí en cuanto se publiquen.',
     rw: { creditos: 'Créditos', boosters: 'Boosters', lingotes: 'Lingotes', puntos: 'Puntos de personaje', xp: 'Puntos de pase', carta: 'Carta', skin: 'Skin', borde: 'Borde', regalo: 'Regalo sorpresa' },
     donT: 'Apoya el juego', donS: 'ISEKARD es gratis y lo seguirá siendo. Si te gusta y quieres echar una mano, puedes donar lo que quieras.', don1: 'Más cartas, skins y arte nuevo', don2: 'Mantener el servidor para jugar en línea', don3: 'Tiempo para seguir mejorando el juego', donFine: 'Donar es voluntario y no da ventajas dentro del juego. El pago se hace en la página externa que elijas, no aquí.', donOff: 'Las donaciones aún no están abiertas.', donWith: n => 'Donar con ' + n,
-    dlT: 'Descargar', dlS: 'Gratis. Elige dónde quieres jugar: el progreso va con tu cuenta, así que puedes cambiar de aparato cuando quieras.', pWin: 'Ordenador', pWinS: 'Windows 10 y 11', pAnd: 'Android', pAndS: 'Móvil y tableta', pIos: 'iPhone y iPad', pIosS: 'iOS y iPadOS', pYou: 'Tu aparato', winBtn: 'Descargar ISEKARD.exe', mobBtn: 'Abrir el juego', winSt: ['Descarga ISEKARD.exe. Es un solo archivo, no hay que instalar nada.', 'Ábrelo con doble clic. Si Windows avisa de que no lo conoce, pulsa «Más información» y «Ejecutar de todas formas».', 'El juego se abre a pantalla completa. Crea tu cuenta y a jugar.'], andSt: ['Pulsa «Abrir el juego» desde Chrome.', 'Abre el menú ⋮ y elige «Instalar aplicación» o «Añadir a pantalla de inicio».', 'Tendrás el icono de ISEKARD junto a tus otras apps, a pantalla completa.'], iosSt: ['Pulsa «Abrir el juego» desde Safari.', 'Toca el botón Compartir y elige «Añadir a pantalla de inicio».', 'Abre ISEKARD desde su icono: se ve a pantalla completa, como una app.'],
+    dlT: 'Descargar', dlS: 'Gratis. Elige dónde quieres jugar: el progreso va con tu cuenta, así que puedes cambiar de aparato cuando quieras.', pWin: 'Ordenador', pWinS: 'Windows 10 y 11', pAnd: 'Android', pAndS: 'Móvil y tableta', pIos: 'iPhone y iPad', pIosS: 'iOS y iPadOS', pYou: 'Tu aparato', winBtn: 'Descargar ISEKARD.exe', mobBtn: 'Abrir el juego', apkBtn: 'Descargar APK', apkSt: ['Descarga el archivo APK y ábrelo desde las notificaciones o desde «Archivos».', 'Si Android pregunta, permite instalar aplicaciones desde el navegador.', 'ISEKARD queda instalado con su icono, como cualquier otra app.'], mobWeb: 'O jugar en el navegador', winSt: ['Descarga ISEKARD.exe. Es un solo archivo, no hay que instalar nada.', 'Ábrelo con doble clic. Si Windows avisa de que no lo conoce, pulsa «Más información» y «Ejecutar de todas formas».', 'El juego se abre a pantalla completa. Crea tu cuenta y a jugar.'], andSt: ['Pulsa «Abrir el juego» desde Chrome.', 'Abre el menú ⋮ y elige «Instalar aplicación» o «Añadir a pantalla de inicio».', 'Tendrás el icono de ISEKARD junto a tus otras apps, a pantalla completa.'], iosSt: ['Pulsa «Abrir el juego» desde Safari.', 'Toca el botón Compartir y elige «Añadir a pantalla de inicio».', 'Abre ISEKARD desde su icono: se ve a pantalla completa, como una app.'],
     dlBtn: 'Descargar para Windows', dlOff: 'Disponible pronto', playWeb: 'Jugar en el navegador', version: 'Versión', size: 'Tamaño', price: 'Precio', free: 'Gratis', dlReq: 'Ordenador: Windows 10 u 11 con Microsoft Edge (ya viene instalado). Móvil: Chrome en Android o Safari en iPhone. Hace falta conexión a internet para jugar en línea.',
     foot: 'Un juego de cartas hecho por fans de los juegos de cartas.', skins: { base: 'Normal', gala: 'Gala', sombra: 'Sombra', neon: 'Neón', verano: 'Verano' } },
-  en: { navCards: 'Cards', navCodes: 'Codes', navDonate: 'Support', navDownload: 'Download', heroA: 'ISEKARD', heroB: 'Cards from another world', heroLead: 'Step through the gate, gather your characters and win two of the three zones. Short matches, 12-card decks and six factions to mix.',
+  en: { navLog: 'Changes', chT: 'Game changes', chS: 'The latest changes to ISEKARD, newest first.', chMore: 'See earlier changes', chNone: 'No changes published yet.', chVer: 'Version', navCards: 'Cards', navCodes: 'Codes', navDonate: 'Support', navDownload: 'Download', heroA: 'ISEKARD', heroB: 'Cards from another world', heroLead: 'Step through the gate, gather your characters and win two of the three zones. Short matches, 12-card decks and six factions to mix.',
     ctaDownload: 'Download the game', ctaCards: 'See the cards', fCards: 'cards', fFactions: 'factions', fTurns: 'turns per match',
     cardsT: 'Cards', cardsS: 'Every card in the game. Filter by faction or cost, and pick a card to see its ability and skins.', searchL: 'Search cards', searchP: 'Search by name or ability', all: 'All', cost: 'Cost', count: n => n === 1 ? '1 card' : n + ' cards', noCards: 'No card matches those filters.', clearF: 'Clear filters',
     power: 'Power', faction: 'Faction', skinsL: 'Skins', prev: 'Previous', next: 'Next', close: 'Close',
@@ -1906,7 +1981,7 @@ const T = {
     active: 'Active', soon: 'Coming soon', expired: 'Expired', copy: 'Copy code', copied: 'Code copied', until: d => 'Until ' + d, from: d => 'From ' + d, noEnd: 'No expiry date', hidden: 'Revealed soon', noCodes: 'There are no codes right now. Check back soon: they show up here as soon as they are published.',
     rw: { creditos: 'Credits', boosters: 'Boosters', lingotes: 'Bars', puntos: 'Character points', xp: 'Pass points', carta: 'Card', skin: 'Skin', borde: 'Border', regalo: 'Surprise gift' },
     donT: 'Support the game', donS: 'ISEKARD is free and will stay free. If you enjoy it and want to help, you can donate any amount.', don1: 'More cards, skins and new art', don2: 'Keeping the online server running', don3: 'Time to keep improving the game', donFine: 'Donating is optional and gives no in-game advantage. Payment happens on the external page you choose, not here.', donOff: 'Donations are not open yet.', donWith: n => 'Donate with ' + n,
-    dlT: 'Download', dlS: 'Free. Pick where you want to play: progress lives in your account, so you can switch devices any time.', pWin: 'Computer', pWinS: 'Windows 10 and 11', pAnd: 'Android', pAndS: 'Phone and tablet', pIos: 'iPhone and iPad', pIosS: 'iOS and iPadOS', pYou: 'Your device', winBtn: 'Download ISEKARD.exe', mobBtn: 'Open the game', winSt: ['Download ISEKARD.exe. It is a single file, nothing to install.', 'Double-click it. If Windows says it does not recognise it, choose “More info” and “Run anyway”.', 'The game opens in full screen. Create your account and play.'], andSt: ['Tap “Open the game” in Chrome.', 'Open the ⋮ menu and choose “Install app” or “Add to Home screen”.', 'The ISEKARD icon appears with your other apps, in full screen.'], iosSt: ['Tap “Open the game” in Safari.', 'Tap the Share button and choose “Add to Home Screen”.', 'Open ISEKARD from its icon: it runs full screen, like an app.'],
+    dlT: 'Download', dlS: 'Free. Pick where you want to play: progress lives in your account, so you can switch devices any time.', pWin: 'Computer', pWinS: 'Windows 10 and 11', pAnd: 'Android', pAndS: 'Phone and tablet', pIos: 'iPhone and iPad', pIosS: 'iOS and iPadOS', pYou: 'Your device', winBtn: 'Download ISEKARD.exe', mobBtn: 'Open the game', apkBtn: 'Download APK', apkSt: ['Download the APK file and open it from your notifications or the Files app.', 'If Android asks, allow installing apps from your browser.', 'ISEKARD is installed with its own icon, like any other app.'], mobWeb: 'Or play in the browser', winSt: ['Download ISEKARD.exe. It is a single file, nothing to install.', 'Double-click it. If Windows says it does not recognise it, choose “More info” and “Run anyway”.', 'The game opens in full screen. Create your account and play.'], andSt: ['Tap “Open the game” in Chrome.', 'Open the ⋮ menu and choose “Install app” or “Add to Home screen”.', 'The ISEKARD icon appears with your other apps, in full screen.'], iosSt: ['Tap “Open the game” in Safari.', 'Tap the Share button and choose “Add to Home Screen”.', 'Open ISEKARD from its icon: it runs full screen, like an app.'],
     dlBtn: 'Download for Windows', dlOff: 'Available soon', playWeb: 'Play in the browser', version: 'Version', size: 'Size', price: 'Price', free: 'Free', dlReq: 'Computer: Windows 10 or 11 with Microsoft Edge (already installed). Mobile: Chrome on Android or Safari on iPhone. You need an internet connection to play online.',
     foot: 'A card game made by fans of card games.', skins: { base: 'Base', gala: 'Gala', sombra: 'Shadow', neon: 'Neon', verano: 'Summer' } } };
 let PACK = window.SNAPO_PACK || window.SNAPO_CONTENIDO || {};
@@ -1953,16 +2028,29 @@ function codes() { const box = $('#codes'), now = Date.now(); box.innerHTML = ''
 async function loadServer() { const SV = (window.SNAPO_CONTENIDO || {}).servidor || PACK.servidor || {}; if (!okUrl(SV.url) || String(SV.clave || '').length < 10) return;
   try { const r = await fetch(String(SV.url).replace(/\/+$/, '') + '/rest/v1/rpc/contenido_actual', { method: 'POST', cache: 'no-store', headers: { apikey: SV.clave, 'Content-Type': 'application/json' }, body: '{}' }); if (!r.ok) return; const j = await r.json(); if (j && typeof j === 'object' && (+j.version || 0) >= (+PACK.version || 0)) { const was = NAME(); PACK = j; if (NAME() !== was) apply(); else codes(); } } catch (e) {} }
 
+/* ---------- cambios del juego: salen del bloque CONFIGURACIÓN (lista "cambios") ---------- */
+let logAll = false;
+function changes() { const tx = v => v && typeof v === 'object' && !Array.isArray(v) ? String(v[LANG] || v.es || v.en || '') : String(v == null ? '' : v), box = $('#log'), more = $('#logMore');
+  const L = (Array.isArray(CFG.cambios) ? CFG.cambios : []).filter(o => o && (o.titulo || o.puntos || o.texto)).slice().sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')));
+  box.innerHTML = ''; if (!L.length) { box.append(el('li', 'log-none', esc(t('chNone')))); more.hidden = true; return; }
+  const fecha = f => { const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(f || '')); if (!m) return esc(String(f || '')); try { return esc(new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString(LANG === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'long', year: 'numeric' })); } catch (e) { return esc(f); } };
+  (logAll ? L : L.slice(0, 4)).forEach(o => { const pts = (Array.isArray(o.puntos) ? o.puntos : []).map(tx).filter(Boolean);
+    box.append(el('li', 'log-it', `<div class="log-when"><time>${fecha(o.fecha)}</time>${o.version ? `<span>${esc(t('chVer'))} ${esc(String(o.version))}</span>` : ''}</div><article class="log-note">${o.titulo ? `<h3>${esc(tx(o.titulo))}</h3>` : ''}${o.texto ? `<p>${esc(tx(o.texto))}</p>` : ''}${pts.length ? `<ul>${pts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}</article>`)); });
+  more.hidden = logAll || L.length <= 4; more.onclick = () => { logAll = true; changes(); }; }
+
 /* ---------- donaciones y descarga ---------- */
+// un enlace a un archivo que debería estar junto a la página (ISEKARD.exe, jugar/...) se comprueba: si no se ha subido, el botón pasa a "Disponible pronto" en vez de llevar a un error 404
+const PROBED = {}; function probe(a, url, hide) { if (okUrl(url) || !/^https?:$/.test(location.protocol)) return; const off = () => { if (hide) return a.remove(); const s = el('span', 'btn off', esc(t('dlOff'))); a.replaceWith(s); console.warn('[web] no encuentro "' + url + '" junto a la página: súbelo o cambia la dirección en CONFIGURACIÓN'); };
+  if (PROBED[url] === false) return off(); if (PROBED[url]) return; fetch(url, { method: 'HEAD', cache: 'no-store' }).then(r => { PROBED[url] = r.ok; if (!r.ok) off(); }).catch(() => {}); }
 function extras() { const d = $('#donBtns'); d.innerHTML = ''; const L = (Array.isArray(CFG.donaciones) ? CFG.donaciones : []).filter(o => o && okUrl(o.url));
   if (!L.length) d.append(el('span', 'btn off', esc(t('donOff')))); L.forEach((o, i) => { const a = el('a', 'btn ' + (i ? 'ghost' : 'pink'), esc(t('donWith')(o.nombre || 'web'))); a.href = o.url; a.target = '_blank'; a.rel = 'noopener'; d.append(a); });
   const D = CFG.descarga || {}, jo = CFG.jugarOnline === 'index.html' ? (window.WEB_ROOT === '../' ? '../index.html' : '') : CFG.jugarOnline, mob = CFG.movil != null ? CFG.movil : jo; // "jugarOnline" es el nombre antiguo de "movil"
   const ua = navigator.userAgent || '', me = /android/i.test(ua) ? 'and' : /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1) ? 'ios' : /windows/i.test(ua) ? 'win' : '';
   const ICO = { win: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="8" width="38" height="25" rx="4"/><path d="M18 41h12M24 33v8"/><path class="f" d="M24 14l2 5 5 .6-3.8 3.4 1 5-4.2-2.6-4.2 2.6 1-5-3.8-3.4 5-.6z"/></svg>', and: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="4" width="22" height="40" rx="5"/><path d="M21 38h6"/><path class="f" d="M24 13l1.8 4.6 4.8.5-3.6 3.200 1 4.700-4-2.5-4 2.5 1-4.700-3.6-3.200 4.8-.5z"/></svg>', ios: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="4" width="22" height="40" rx="6"/><path d="M20 8h8"/><path class="f" d="M24 14l1.8 4.6 4.8.5-3.6 3.200 1 4.700-4-2.5-4 2.5 1-4.700-3.6-3.200 4.8-.5z"/></svg>' };
-  const P = [['win', t('pWin'), t('pWinS'), t('winSt'), D.url, t('winBtn'), true], ['and', t('pAnd'), t('pAndS'), t('andSt'), mob, t('mobBtn')], ['ios', t('pIos'), t('pIosS'), t('iosSt'), mob, t('mobBtn')]].sort((a, b) => (b[0] === me) - (a[0] === me));
-  const box = $('#plats'); box.innerHTML = ''; P.forEach(([k, name, sub, steps, url, btn, file]) => { const c = el('article', 'plat' + (k === me ? ' me' : ''), `${k === me ? `<span class="you">${esc(t('pYou'))}</span>` : ''}<div class="plat-h">${ICO[k]}<div><h3>${esc(name)}</h3><p>${esc(sub)}</p></div></div><ol>${steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`);
-    if (file && (D.version || D.peso)) c.append(el('p', 'plat-meta', [D.version ? t('version') + ' ' + esc(D.version) : '', D.peso ? esc(D.peso) : ''].filter(Boolean).join(' · ')));
-    if (okLink(url)) { const a = el('a', 'btn ' + (k === me || (!me && file) ? 'gold' : 'ghost'), esc(btn)); a.href = url; a.rel = 'noopener'; if (file && !okUrl(url)) a.setAttribute('download', ''); c.append(a); } else c.append(el('span', 'btn off', esc(t('dlOff')))); box.append(c); });
+  const apk = okLink(CFG.apk) ? CFG.apk : '', P = [['win', t('pWin'), t('pWinS'), t('winSt'), D.url, t('winBtn'), true], apk ? ['and', t('pAnd'), t('pAndS'), t('apkSt'), apk, t('apkBtn'), true, mob] : ['and', t('pAnd'), t('pAndS'), t('andSt'), mob, t('mobBtn')], ['ios', t('pIos'), t('pIosS'), t('iosSt'), mob, t('mobBtn')]].sort((a, b) => (b[0] === me) - (a[0] === me));
+  const box = $('#plats'); box.innerHTML = ''; P.forEach(([k, name, sub, steps, url, btn, file, alt]) => { const c = el('article', 'plat' + (k === me ? ' me' : ''), `${k === me ? `<span class="you">${esc(t('pYou'))}</span>` : ''}<div class="plat-h">${ICO[k]}<div><h3>${esc(name)}</h3><p>${esc(sub)}</p></div></div><ol>${steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`);
+    if (file && k === 'win' && (D.version || D.peso)) c.append(el('p', 'plat-meta', [D.version ? t('version') + ' ' + esc(D.version) : '', D.peso ? esc(D.peso) : ''].filter(Boolean).join(' · ')));
+    if (okLink(url)) { const a = el('a', 'btn ' + (k === me || (!me && k === 'win') ? 'gold' : 'ghost'), esc(btn)); a.href = url; a.rel = 'noopener'; if (file && !okUrl(url)) a.setAttribute('download', ''); c.append(a); probe(a, url); if (alt && okLink(alt)) { const b = el('a', 'plat-alt', esc(t('mobWeb'))); b.href = alt; c.append(b); probe(b, alt, true); } } else c.append(el('span', 'btn off', esc(t('dlOff')))); box.append(c); });
   $('#redes').innerHTML = (Array.isArray(CFG.redes) ? CFG.redes : []).filter(o => o && okUrl(o.url)).map(o => `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.nombre)}</a>`).join(''); }
 
 /* ---------- portada: círculo de invocación y tres cartas ---------- */
@@ -1976,7 +2064,7 @@ function fan() { const f = $('#fan'); f.innerHTML = ''; const pick = k => CARDS.
 
 /* ---------- idioma ---------- */
 function apply() { document.documentElement.lang = LANG; $$('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); }); $$('.lang button').forEach(b => { b.classList.toggle('on', b.dataset.lang === LANG); b.setAttribute('aria-pressed', b.dataset.lang === LANG); });
-  $('#q').placeholder = t('searchP'); $('#mX').setAttribute('aria-label', t('close')); document.title = NAME() + ' · ' + t('heroB'); $$('[data-name]').forEach(e => { e.textContent = NAME(); }); $('.h1a').style.fontSize = NAME().length > 8 ? `clamp(36px, ${(74 / NAME().length).toFixed(1)}vw, ${Math.round(1000 / NAME().length)}px)` : ''; cards(); codes(); extras(); if (!$('#fan').children.length) fan(); if (!$('#modal').hidden) openCard(cur, true); }
+  $('#q').placeholder = t('searchP'); $('#mX').setAttribute('aria-label', t('close')); document.title = NAME() + ' · ' + t('heroB'); $$('[data-name]').forEach(e => { e.textContent = NAME(); }); $('.h1a').style.fontSize = NAME().length > 8 ? `clamp(36px, ${(74 / NAME().length).toFixed(1)}vw, ${Math.round(1000 / NAME().length)}px)` : ''; cards(); codes(); extras(); changes(); if (!$('#fan').children.length) fan(); if (!$('#modal').hidden) openCard(cur, true); }
 $$('.lang button').forEach(b => b.onclick = () => { LANG = b.dataset.lang; try { localStorage.setItem('snapo_web_lang', LANG); } catch (e) {} $('#fan').innerHTML = ''; apply(); });
 
 /* ---------- navegación, aparición al bajar y pétalos ---------- */
