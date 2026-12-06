@@ -47,6 +47,24 @@ const SFX = {
   error: t => { tone(140, t, .18, 'square', .22); tone(120, t + .1, .2, 'square', .22); },
   omen: t => { tone(70, t, .9, 'sawtooth', .22, null, 38); tone(196, t, .5, 'triangle', .22, null, 784); noise(t + .28, .3, .3); [62, 69, 74, 81].forEach((k, i) => tone(N(k), t + .3 + i * .012, .9, 'triangle', .16)); tone(N(86), t + .34, 1.1, 'sine', .14); }, // golpe grave, subida y acorde de gong
   turn: t => { tone(N(76), t, .08, 'triangle', .25); tone(N(81), t + .08, .14, 'triangle', .25); },
+  // efectos de las habilidades de las cartas: un sonido por tipo de efecto ('fx_' + tipo de js/app.js)
+  fx_aura: t => { [84, 88, 91].forEach((k, i) => tone(N(k), t + i * .05, .16, 'triangle', .16)); tone(N(96), t + .16, .4, 'sine', .12); },
+  fx_buff: t => { tone(N(72), t, .09, 'triangle', .22); tone(N(79), t + .08, .1, 'triangle', .22); tone(N(84), t + .16, .22, 'triangle', .2); tone(N(96), t + .2, .25, 'sine', .08); },
+  fx_hand: t => { tone(N(76), t, .08, 'sine', .2); tone(N(83), t + .09, .16, 'sine', .2); noise(t, .06, .06); },
+  fx_curse: t => { tone(440, t, .45, 'sawtooth', .13, null, 150); tone(311, t + .05, .4, 'triangle', .16, null, 110); noise(t + .1, .2, .08); },
+  fx_bolt: t => { noise(t, .09, .3); tone(1700, t, .16, 'square', .16, null, 180); tone(90, t + .08, .2, 'sawtooth', .16, null, 50); },
+  fx_quake: t => { tone(85, t, .55, 'sawtooth', .24, null, 38); noise(t, .45, .22); tone(55, t + .12, .4, 'square', .14, null, 34); },
+  fx_steal: t => { tone(320, t, .28, 'triangle', .2, null, 980); tone(N(88), t + .3, .07, 'square', .14); tone(N(93), t + .37, .16, 'square', .14); },
+  fx_draw: t => { noise(t, .1, .12); tone(700, t, .12, 'sine', .14, null, 1300); tone(N(88), t + .12, .1, 'triangle', .14); },
+  fx_energy: t => { [72, 76, 79, 84].forEach((k, i) => tone(N(k), t + i * .06, .14, 'sine', .2)); },
+  fx_self: t => { tone(N(60), t, .3, 'sawtooth', .1, null, N(72)); [72, 79, 84].forEach((k, i) => tone(N(k), t + .12 + i * .05, .2, 'triangle', .18)); },
+  fx_summon: t => { tone(220, t, .3, 'triangle', .2, null, 880); noise(t + .25, .08, .12); tone(N(91), t + .28, .22, 'sine', .16); },
+  fx_slash: t => { noise(t, .07, .32); tone(2000, t, .11, 'square', .13, null, 320); noise(t + .12, .12, .2); },
+  fx_devour: t => { tone(170, t, .5, 'sawtooth', .2, null, 55); noise(t + .1, .25, .14); tone(N(48), t + .42, .25, 'triangle', .2); },
+  fx_wind: t => { noise(t, .38, .1); tone(480, t, .36, 'sine', .14, null, 980); },
+  fx_lock: t => { tone(150, t, .09, 'square', .22); noise(t, .05, .2); tone(110, t + .13, .16, 'square', .22); noise(t + .13, .06, .2); },
+  zone: t => { tone(N(57), t, .7, 'sine', .22); tone(N(69), t + .02, .5, 'triangle', .14); tone(N(76), t + .06, .45, 'sine', .1); noise(t, .05, .1); },
+  emote: t => { tone(N(79), t, .06, 'sine', .2); tone(N(86), t + .06, .12, 'sine', .2); },
 };
 function sfx(name) { if (!A.ctx || !A.sfxOn || A.muted) return; const f = SFX[name]; if (f) f(A.ctx.currentTime + 0.01); }
 

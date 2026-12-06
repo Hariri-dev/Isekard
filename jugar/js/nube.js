@@ -8,7 +8,7 @@ const keep = () => { try { if (ses) localStorage.setItem(SK, JSON.stringify(ses)
 const setSes = j => { ses = { access_token: j.access_token, refresh_token: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user.id, email: j.user.email }; keep(); };
 async function req(path, o = {}) { const h = { apikey: KEY, 'Content-Type': 'application/json' }; if (o.auth !== false && ses) h.Authorization = 'Bearer ' + ses.access_token; /* sin sesión basta la clave pública en "apikey" */ if (o.prefer) h.Prefer = o.prefer;
   const c = new AbortController(), tm = setTimeout(() => c.abort(), 10000);
-  try { const r = await fetch(URL0 + path, { method: o.method || 'GET', headers: h, body: o.body ? JSON.stringify(o.body) : undefined, signal: c.signal, cache: 'no-store' }), tx = await r.text(); let j = null; try { j = tx ? JSON.parse(tx) : null; } catch (e) {}
+  try { const r = await fetch(URL0 + path, { method: o.method || 'GET', headers: h, body: o.body ? JSON.stringify(o.body) : undefined, signal: c.signal, cache: 'no-store', keepalive: !!o.keep }), tx = await r.text(); let j = null; try { j = tx ? JSON.parse(tx) : null; } catch (e) {}
     if (!r.ok) { const e = Error((j && (j.msg || j.message || j.error_description || j.error)) || 'HTTP ' + r.status); e.status = r.status; throw e; } return j; }
   catch (e) { if (!e.status) e.red = true; throw e; } finally { clearTimeout(tm); } }
 async function fresh() { if (!ses) return false; if (ses.exp - Date.now() > 60000) return true;
@@ -33,7 +33,7 @@ G.NUBE = { on, user: () => ses ? { uid: ses.uid, email: ses.email } : null,
   salir() { ses = null; keep(); },
   async cargar() { const r = await call(`/rest/v1/jugadores?id=eq.${ses.uid}&select=pid,nombre,progreso`); return (r && r[0]) || null; },
   // el servidor revisa lo ganado desde el último guardado; responde { ok: true } o { ok: false, motivo, progreso }
-  guardar(S) { return call('/rest/v1/rpc/guardar_progreso', { method: 'POST', body: { p: S, p_nombre: S.name, p_pid: S.pid } }); },
+  guardar(S, alSalir) { return call('/rest/v1/rpc/guardar_progreso', { method: 'POST', keep: !!alSalir, body: { p: S, p_nombre: S.name, p_pid: S.pid } }); }, // alSalir: la petición sigue viva aunque se cierre o recargue la página
   reporte(tipo, texto, info) { return call('/rest/v1/rpc/enviar_reporte', { method: 'POST', body: { p_tipo: tipo, p_texto: texto, p_info: info || {} } }); },
   // solo cuentas administradoras: lista de reportes (null si la cuenta no lo es) y cambio de estado ('nuevo' | 'resuelto' | 'borrado')
   reportes() { return call('/rest/v1/rpc/ver_reportes', { method: 'POST', body: {} }); },
