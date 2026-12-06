@@ -900,7 +900,7 @@ h1, h2, h3, .tt, .play-btn, .mode-btn, .plate, .lname, .up-txt, .cq-head h2, .cl
   animation: scropen .6s .1s cubic-bezier(.2, .9, .3, 1) both; }
 .scr-paper::before { content: ''; position: absolute; inset: 30px 12px; border: 1.5px solid rgba(106, 69, 216, .32); border-radius: 4px; pointer-events: none; }
 .scr-paper h2 { margin: 0; text-align: center; font: italic 700 27px/1.1 var(--f-tit); color: #4a2a9a; } .scr-sub { margin: 0 0 4px; text-align: center; font: 15px var(--f-flav, var(--f)); color: #6a4a9a; }
-.scr-list { flex: 1; min-height: 0; overflow-y: auto; display: grid; gap: 10px; padding: 2px 4px 2px 2px; scrollbar-width: thin; scrollbar-color: #b79cdc transparent; }
+.scr-list { flex: 1; min-height: 0; overflow-y: auto; display: grid; gap: 10px; padding: 2px 4px 2px 2px; scrollbar-width: none; }
 .scr-it { display: flex; gap: 12px; align-items: flex-start; padding: 9px 0; border-bottom: 1.5px dashed rgba(106, 69, 216, .3); } .scr-it:last-child { border-bottom: 0; }
 .scr-pic { width: 50px; height: 50px; flex: none; border-radius: 12px; overflow: hidden; border: 2px solid #2a1650; background: #cdb6ea; } .scr-pic svg { width: 100%; height: 100%; display: block; }
 .scr-tx { flex: 1; min-width: 0; font-size: 14.5px; line-height: 1.35; } .scr-tx b { font: italic 700 18px var(--f-tit); color: #2a1650; margin-right: 8px; } .scr-tx p { margin: 3px 0 0; } .scr-tx p.ab { color: #4a3470; }
@@ -1050,8 +1050,8 @@ html:lang(ja) .mode-btns b, html:lang(ja) .end b, html:lang(ja) .btn { font-size
    Móvil: mazos (o el mazo que se edita) arriba, fijos, y debajo la lista de cartas con su propio desplazamiento.
    PC: el mazo a la izquierda y las cartas a la derecha; al bajar solo se mueven las cartas. */
 #tab-collection { overflow: hidden; }
-#tab-collection > #colHome, #tab-collection > #colDeck { max-height: 52%; overflow-y: auto; scrollbar-width: thin; }
-#tab-collection > #colCards { flex: 1 1 0; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 2px 84px; scrollbar-width: thin; } /* el hueco de abajo deja ver la última fila por encima del menú */
+#tab-collection > #colHome, #tab-collection > #colDeck { max-height: 52%; overflow-y: auto; scrollbar-width: none; }
+#tab-collection > #colCards { flex: 1 1 0; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 2px 84px; scrollbar-width: none; } /* el hueco de abajo deja ver la última fila por encima del menú */
 #colCards > * { flex: none; } #colCards > .tt, #colCards > .filters { width: min(1100px, 100%); }
 @media (min-width: 1000px) and (min-aspect-ratio: 5/4) {
   #tab-collection { flex-direction: row; align-items: stretch; justify-content: center; gap: 26px; padding: 16px 22px 0; }
@@ -1082,3 +1082,23 @@ html:lang(ja) .mode-btns b, html:lang(ja) .end b, html:lang(ja) .btn { font-size
   #hud .hud-m .res b { min-width: 0; overflow: hidden; text-overflow: clip; white-space: nowrap; } #hud .hud-m .res .ico { flex: none; }
 }
 @media (max-width: 340px) and (orientation: portrait) { #hud .hud-m .res { font-size: calc(11.5px * var(--z-txt, 1)); padding: 3px 4px 3px 2px; gap: 2px; } #hud .who small { display: none; } }
+
+/* ================= MODO LIGERO (html.lite): móviles y tabletas =================
+   Lo pone js/app.js al detectar pantalla táctil pequeña. Quita lo que más cuesta dibujar: desenfoques de fondo, nebulosas difuminadas
+   en movimiento, cartas flotando y rayos giratorios. El juego se ve casi igual y va mucho más suelto. */
+html.lite *, html.lite *::before, html.lite *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html.lite #bgart .neb { animation: none !important; filter: none; opacity: .38; background-image: radial-gradient(closest-side, currentColor, transparent); background-color: transparent !important; }
+html.lite #bgart .neb.a { color: #ff5fc8; } html.lite #bgart .neb.b { color: #3ab0ff; } html.lite #bgart .neb.c { color: #8a5cff; }
+html.lite #bgart .fcard, html.lite #bgart .shoot { display: none; }
+html.lite #bgart .stars, html.lite #bgart .hills, html.lite #bgart .planet .ringg { animation: none !important; }
+html.lite #bgart .planet, html.lite #bgart .moon { filter: none; }
+html.lite #game .gbg *, html.lite #mmScreen .gbg * { animation: none !important; }
+html.lite .mm-rays, html.lite .mm-streaks, html.lite .mm-dust, html.lite .mm-ping { display: none !important; }
+html.lite .mm-art, html.lite .avatar.hex.mm-av { animation: none !important; filter: none; } html.lite .mm-art.cyc .card { filter: brightness(0); opacity: .7; }
+html.lite #mmScreen.v2 .mm-vs, html.lite .mm-vs { animation: none !important; filter: none; }
+html.lite .card { will-change: auto; }
+
+/* arrastrar cartas con el dedo: sin esto el navegador se queda el gesto para desplazar la página y el arrastre se corta */
+#hand .card, #board .card.staged { touch-action: none; -webkit-touch-callout: none; }
+/* ninguna barra de desplazamiento en todo el juego (se sigue desplazando con el dedo, la rueda o el teclado) */
+html, body, * { scrollbar-width: none !important; -ms-overflow-style: none; } *::-webkit-scrollbar { width: 0 !important; height: 0 !important; display: none !important; }

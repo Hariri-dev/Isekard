@@ -406,7 +406,7 @@ function cardEl(id, o = {}) {
   c._html = () => `<div class="tilt">${cardSVG(id, { rarity: rar, cost: o.cost != null ? o.cost : d.cost, pow: o.pow != null ? o.pow : d.power, mini: o.mini, hideCost: o.hideCost, skin, frame, fin, border, flare: ed ? ed.fl | 0 : 0 })}<div class="holo"></div></div>`;
   if (o.lazy) { c.classList.add('ph'); lazyIO.observe(c); } else c.innerHTML = c._html();
   c.addEventListener('contextmenu', ev => { ev.preventDefault(); showDetail(id, o.inst, o.own === false, o.edIdx); });
-  let tm = null; c.addEventListener('touchstart', () => { tm = setTimeout(() => showDetail(id, o.inst, o.own === false, o.edIdx), 520); }, { passive: true });
+  let tm = null; if (!o.noHold) c.addEventListener('touchstart', () => { tm = setTimeout(() => showDetail(id, o.inst, o.own === false, o.edIdx), 520); }, { passive: true });
   ['touchend', 'touchmove', 'touchcancel'].forEach(e => c.addEventListener(e, () => clearTimeout(tm), { passive: true }));
   return c;
 }
@@ -423,12 +423,14 @@ document.addEventListener('pointermove', e => { const c = e.target.closest && e.
   if (!c) return; const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, tl = c.querySelector('.tilt'); if (tl) { tl.style.setProperty('--ry', ((x - .5) * 24) + 'deg'); tl.style.setProperty('--rx', ((.5 - y) * 24) + 'deg'); tl.style.setProperty('--px', ((x - .5) * 2).toFixed(2)); tl.style.setProperty('--py', ((y - .5) * 2).toFixed(2)); } });
 
 /* =================== Partículas =================== */
+// MODO LIGERO para móviles y tabletas: menos partículas y, en css (html.lite), sin desenfoques ni fondos animados, que es lo que más cuesta dibujar en un teléfono
+const LITE = (() => { try { return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900; } catch (e) { return false; } })(); if (LITE) document.documentElement.classList.add('lite');
 const FX = (() => { const cv = $('#fx'), ctx = cv.getContext('2d'); let P = [], on = false; const rs = () => { cv.width = innerWidth; cv.height = innerHeight; }; rs(); addEventListener('resize', rs);
   function loop() { ctx.clearRect(0, 0, cv.width, cv.height); P = P.filter(p => p.life > 0); if (!P.length) { on = false; return; }
     for (const p of P) { p.x += p.vx; p.y += p.vy; p.vy += .12; p.vx *= .98; p.life -= .02; ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c; const s = p.s; ctx.beginPath();
       if (p.star) { ctx.moveTo(p.x, p.y - s); ctx.quadraticCurveTo(p.x, p.y, p.x + s, p.y); ctx.quadraticCurveTo(p.x, p.y, p.x, p.y + s); ctx.quadraticCurveTo(p.x, p.y, p.x - s, p.y); ctx.quadraticCurveTo(p.x, p.y, p.x, p.y - s); } else ctx.arc(p.x, p.y, s / 3, 0, 7); ctx.fill(); }
     ctx.globalAlpha = 1; requestAnimationFrame(loop); }
-  function burst(x, y, cols = ['#fff', '#ff9ccc', '#8fe8ff', '#ffe27a'], n = 26, spd = 5) { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = (.4 + Math.random()) * spd; P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.5, life: 1, c: pickR(cols), s: rand(4, 10), star: Math.random() < .5 }); } if (!on) { on = true; requestAnimationFrame(loop); } }
+  function burst(x, y, cols = ['#fff', '#ff9ccc', '#8fe8ff', '#ffe27a'], n = 26, spd = 5) { if (LITE) n = Math.ceil(n * .4); for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = (.4 + Math.random()) * spd; P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.5, life: 1, c: pickR(cols), s: rand(4, 10), star: Math.random() < .5 }); } if (!on) { on = true; requestAnimationFrame(loop); } }
   return { burst, at(node, cols, n, spd) { if (!node) return; const r = node.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, cols, n, spd); } }; })();
 
 /* =================== Efectos visuales de habilidades =================== */
@@ -710,6 +712,14 @@ const P2P = (() => { let pc = null, ch = null, role = null, peer = null, queue =
   async function host() { mk(); role = 'host'; wire(pc.createDataChannel('snapo')); await pc.setLocalDescription(await pc.createOffer()); await gathered(); return pack({ k: 'o', s: pc.localDescription.sdp }); }
   async function join(code) { const o = await unpack(code); if (o.k !== 'o') throw Error('bad'); mk(); role = 'guest'; pc.ondatachannel = e => wire(e.channel); await pc.setRemoteDescription({ type: 'offer', sdp: o.s }); await pc.setLocalDescription(await pc.createAnswer()); await gathered(); return pack({ k: 'a', s: pc.localDescription.sdp }); }
   async function answer(code) { const o = await unpack(code); if (o.k !== 'a' || !pc) throw Error('bad'); await pc.setRemoteDescription({ type: 'answer', sdp: o.s }); }
+  // partida en línea a través del servidor: los dos jugadores entran en el mismo canal ('sala-' + código) y se saludan hasta verse.
+  // Hace de "canal de datos" igual que el de la conexión directa, así el resto del código no cambia. Si el rival calla 25 segundos, se da por perdido.
+  function relay(code, r) { close(); role = r; const c = NUBE.canal('sala-' + code); let up = false, last = Date.now(), hi = 0, ka = 0;
+    const R = { readyState: 'connecting', onopen: null, onclose: null, onmessage: null, send: s => c.send({ d: s }), close() { if (R.readyState === 'closed') return; clearInterval(hi); clearInterval(ka); if (up) c.send({ bye: 1 }); R.readyState = 'closed'; setTimeout(() => c.close(), 150); if (R.onclose) R.onclose(); } };
+    const open = () => { if (up || R.readyState === 'closed') return; up = true; last = Date.now(); R.readyState = 'open'; clearInterval(hi); if (R.onopen) R.onopen(); };
+    c.onjoin = () => { clearInterval(hi); if (!up) { c.send({ hi: 1 }); hi = setInterval(() => c.send({ hi: 1 }), 800); } };
+    c.onmsg = m => { if (!m || R.readyState === 'closed') return; last = Date.now(); if (m.hi) { c.send({ ok: 1 }); open(); } else if (m.ok) open(); else if (m.bye) R.close(); else if (m.d != null && R.onmessage) R.onmessage({ data: m.d }); };
+    c.onclose = () => R.close(); ka = setInterval(() => { if (!up) return; c.send({ k: 1 }); if (Date.now() - last > 25000) R.close(); }, 5000); wire(R); }
   function send(m) { if (ch && ch.readyState === 'open') ch.send(JSON.stringify(m)); }
   function close() { peer = null; try { if (ch) { ch.onclose = null; ch.close(); } if (pc) pc.close(); } catch (e) {} ch = null; pc = null; }
   let ui = () => {}, pre = null; // pre: espera opcional antes de empezar (la pantalla de búsqueda enseña al rival un par de segundos)
@@ -724,7 +734,8 @@ const P2P = (() => { let pc = null, ch = null, role = null, peer = null, queue =
     else if (m.t === 'retreat' && !st.over) { st.retreat = 1; finish(); }
     else if (m.t === 'plays' && role === 'host') { game.peerPlays = m.plays || []; game.peerReady = true; if (game.myReady) await p2pResolve(); else toast(t('p2pRivalReady')); }
     else if (m.t === 'frame' && role === 'guest') await p2pFrame(m); }
-  return { host, join, answer, send, close, newGame, open: () => !!(ch && ch.readyState === 'open'), role: () => role, onUi: f => { ui = f; }, onPre: f => { pre = f; } }; })();
+  return { host, join, answer, relay, send, close, newGame, open: () => !!(ch && ch.readyState === 'open'), role: () => role, onUi: f => { ui = f; }, onPre: f => { pre = f; } }; })();
+addEventListener('pagehide', () => { if (game.mode === 'p2p' && game.st && !game.st.over) P2P.close(); }); // al cerrar la pestaña en plena partida en línea se avisa al rival en el acto
 // fin de turno en una partida entre amigos: cada uno avisa de que ha terminado; cuando están los dos, el anfitrión resuelve y va enviando cada paso
 async function p2pEnd() { const st = game.st; game.busy = true; game.sel = null; game.myReady = true; render({ toback: true }); AU.sfx('undo');
   if (P2P.role() === 'guest') { P2P.send({ t: 'plays', plays: st.played.filter(p => p.s === 0).map(p => ({ uid: p.uid, l: p.l })) }); $('#endTxt').textContent = t('p2pWait'); return; }
@@ -755,9 +766,9 @@ async function matchPlay() { if (!NUBE.on || !NUBE.user() || !window.RTCPeerConn
   const A = side('me', S.name, R.name, titleTxt(myTitle())), B = side('opp', '???', t('mmLook')); { const ic = iconOf(); if (ic.img) { A.av.classList.add('avatar', 'hex'); setAvatar(A.av, ic); } else mmArt(A.av, ic.id, ic.skin); } A.sb.style.color = R.col; B.av.classList.add('cyc');
   const clock = txt('div', 'mm-clock', '0:00'), mid = el('div', 'mm-mid'), vs = el('div', 'mm-vs', vsSvg()), cap = txt('small', 'mm-cap', t('mmWait')), tip = txt('small', 'mm-tip', t('mmAuto', Math.round(LIMIT / 60000) || 1)); { const tm = el('div', 'mm-timer'); tm.append(clock, cap); mid.append(vs, tm); }
   const ai = txt('button', 'btn purple', t('mmAI')), x = txt('button', 'btn', t('cancel')), foot = el('div', 'mm-foot'), row = el('div', 'row'); row.append(ai, x); foot.append(tip, row);
-  const dust = el('div', 'mm-dust'); for (let i = 0; i < 26; i++) { const sp = el('i'); sp.style.cssText = `left:${Math.random() * 100}%;animation-delay:${(-Math.random() * 9).toFixed(2)}s;animation-duration:${(6 + Math.random() * 7).toFixed(2)}s;scale:${(.5 + Math.random()).toFixed(2)}`; dust.append(sp); }
+  const dust = el('div', 'mm-dust'); for (let i = 0; i < (LITE ? 0 : 26); i++) { const sp = el('i'); sp.style.cssText = `left:${Math.random() * 100}%;animation-delay:${(-Math.random() * 9).toFixed(2)}s;animation-duration:${(6 + Math.random() * 7).toFixed(2)}s;scale:${(.5 + Math.random()).toFixed(2)}`; dust.append(sp); }
   scr.append(gbgEl(), el('div', 'mm-band top'), el('div', 'mm-band bot'), el('div', 'mm-streaks'), dust, txt('h2', 'mm-title', t('mmT')), A.d, mid, B.d, foot); document.body.append(scr); AU.sfx('click');
-  const pool = CARDS.filter(c => !c.token), cyc = setInterval(() => { if (found || !scr.isConnected) return clearInterval(cyc); mmArt(B.av, pickR(pool).id, 'base', 0); }, 240), left = () => LIMIT - (Date.now() - t0);
+  const pool = CARDS.filter(c => !c.token), cyc = LITE ? 0 : setInterval(() => { if (found || !scr.isConnected) return clearInterval(cyc); mmArt(B.av, pickR(pool).id, 'base', 0); }, 420), /* en móvil la silueta del rival no va cambiando: redibujar una carta varias veces por segundo hacía parpadear la pantalla */ left = () => LIMIT - (Date.now() - t0);
   const drop = () => { live = false; clearInterval(tick); if (code) NUBE.sala.borrar(code).catch(() => {}); code = null; }, quit = () => { drop(); clearInterval(cyc); P2P.onPre(null); P2P.close(); scr.remove(); };
   // aparece el rival: su icono y su nombre, un destello y, a los 2 segundos, la partida
   const reveal = (name, icon, skin, sub, col, frame, title) => { if (found) return; found = true; clearInterval(cyc); B.av.classList.remove('cyc'); mmArt(B.av, BYID[icon] ? icon : pool[0].id, CARD.SKINS.includes(skin) ? skin : 'base'); B.ti.textContent = String(title || '').slice(0, 40); B.nm.textContent = name; B.sb.textContent = sub || ''; B.sb.style.color = col || '';
@@ -768,12 +779,13 @@ async function matchPlay() { if (!NUBE.on || !NUBE.user() || !window.RTCPeerConn
   const arm = () => { p2pRanked = true; P2P.onPre(() => sleep(SHOW)); P2P.onUi((ev, p) => { if (ev === 'open') drop(); else if (ev === 'ready' && p) { const pf = p.prof || {}, ti = Math.max(0, Math.min(RANK_COL.length - 1, pf.tier | 0)); reveal(String(p.name || '?').slice(0, 16), p.icon, p.iskin, rankName(ti) + (ti === 6 && pf.inf > 0 ? ' · ' + t('rankN', pf.inf | 0) : ''), RANK_COL[ti], p.frame, p.title && typeof p.title === 'object' ? p.title[DL()] || p.title.es : ''); }
       else if (ev === 'closed' && scr.isConnected && !game.st) { found = false; scr.classList.remove('found'); live = true; toAI(t('mmNone')); } }); }, reset = () => { if (code) NUBE.sala.borrar(code).catch(() => {}); code = null; mine = null; P2P.close(); arm(); }; arm();
   // se repite hasta encontrar a alguien o agotar el tiempo: si hay una sala más antigua que la mía me uno a ella; si no, espero en la mía
+  // La sala solo sirve para emparejar; la partida va por el canal del servidor (P2P.relay), que funciona en cualquier red.
   while (live && left() > 0) { try {
       const f = await NUBE.sala.buscar(); if (!live) return;
       if (f && (!code || String(f.creada) < String(mine))) { const got = await NUBE.sala.tomar(f.codigo); if (!live) return;
-        if (got) { reset(); await NUBE.sala.responder(got.codigo, await P2P.join(got.oferta)); if (await waitOpen(12000)) return; if (!live) return; reset(); } continue; }
-      if (!code) { const offer = await P2P.host(); if (!live) return; const c = roomCode() + roomCode(); await NUBE.sala.crear(c, offer, true); code = c; if (!live) { NUBE.sala.borrar(c).catch(() => {}); return; } mine = ((await NUBE.sala.leer(c)) || {}).creada; }
-      for (let i = 0; i < 4 && live && left() > 0; i++) { await sleep(1300); if (!live) return; const row = await NUBE.sala.leer(code); if (row && row.respuesta) { await P2P.answer(row.respuesta); if (await waitOpen(10000)) return; if (!live) return; reset(); break; } if (!row) { code = null; break; } }
+        if (got) { reset(); P2P.relay(got.codigo, 'guest'); await NUBE.sala.responder(got.codigo, 'R'); if (await waitOpen(15000)) return; if (!live) return; reset(); } continue; }
+      if (!code) { const c = roomCode() + roomCode(); await NUBE.sala.crear(c, 'R', true); code = c; if (!live) { NUBE.sala.borrar(c).catch(() => {}); return; } mine = ((await NUBE.sala.leer(c)) || {}).creada; if (!live) return; P2P.relay(c, 'host'); }
+      for (let i = 0; i < 4 && live && left() > 0; i++) { await sleep(1300); if (!live || P2P.open()) return; const row = await NUBE.sala.leer(code); if (!row) { reset(); break; } if (row.estado !== 'esperando') { if (await waitOpen(15000)) return; if (!live) return; reset(); break; } }
     } catch (e) { console.warn('[emparejamiento]', e); await sleep(2000); } }
   if (live) toAI(t('mmNone')); }
 // con amigos y servidor: el anfitrión crea una sala y comparte un código de 4 caracteres
@@ -781,10 +793,10 @@ function openRoom() { const box = $('#rulesBox'); box.classList.add('pf'); box.c
   const stop = () => { live = false; if (code) NUBE.sala.borrar(code).catch(() => {}); code = null; };
   const draw = () => { box.innerHTML = ''; box.append(el('div', 'cq-head', `<h2>${t('p2pT')}</h2><p>${t('roomTip')}</p>`)); const x = txt('button', 'round mclose', '✕'); x.onclick = () => { stop(); if (!game.st) P2P.close(); closeM('#mRules'); };
     if (view === 'menu') { const r = el('div', 'row'), h = txt('button', 'btn pink', t('p2pHost')), inp = el('input', 'room-in'), j = txt('button', 'btn purple', t('p2pJoin')); inp.maxLength = 4; inp.placeholder = 'ABCD'; inp.oninput = () => { inp.value = codeN(inp.value).slice(0, 4); };
-      h.onclick = async () => { view = 'wait'; status = t('p2pMaking'); draw(); try { const offer = await P2P.host(); if (!live) return; for (let i = 0; i < 4 && !code; i++) { const c = roomCode(); try { await NUBE.sala.crear(c, offer, false); code = c; } catch (e) { if (e.status !== 409) throw e; } } if (!code) throw Error('sin código'); status = t('roomWait'); draw();
-          const t0 = Date.now(); while (live && code && Date.now() - t0 < 300000) { await sleep(1500); if (!live) return; const row = await NUBE.sala.leer(code); if (row && row.respuesta) { status = t('p2pConnecting'); draw(); await P2P.answer(row.respuesta); await waitOpen(12000); break; } } if (live && !P2P.open()) { stop(); live = true; view = 'menu'; status = t('p2pFail'); draw(); } }
+      h.onclick = async () => { view = 'wait'; status = t('p2pMaking'); draw(); try { for (let i = 0; i < 4 && !code; i++) { const c = roomCode(); try { await NUBE.sala.crear(c, 'R', false); code = c; } catch (e) { if (e.status !== 409) throw e; } } if (!code) throw Error('sin código'); if (!live) return; P2P.relay(code, 'host'); status = t('roomWait'); draw();
+          const t0 = Date.now(); while (live && code && !P2P.open() && Date.now() - t0 < 300000) await sleep(500); if (live && !P2P.open()) { stop(); live = true; view = 'menu'; status = t('p2pFail'); draw(); } }
         catch (e) { stop(); live = true; view = 'menu'; status = t('p2pFail'); draw(); } };
-      const go = async () => { const c = codeN(inp.value); if (c.length !== 4) { AU.sfx('error'); return; } status = t('p2pConnecting'); draw(); try { const row = await NUBE.sala.leer(c); if (!row || row.respuesta) { status = t('roomNo'); return draw(); } await NUBE.sala.responder(c, await P2P.join(row.oferta)); if (!(await waitOpen(15000))) { status = t('p2pFail'); draw(); } } catch (e) { status = t('p2pFail'); draw(); } };
+      const go = async () => { const c = codeN(inp.value); if (c.length !== 4) { AU.sfx('error'); return; } status = t('p2pConnecting'); draw(); try { const row = await NUBE.sala.leer(c); if (!row || row.respuesta) { status = t('roomNo'); return draw(); } P2P.relay(c, 'guest'); await NUBE.sala.responder(c, 'R'); if (!(await waitOpen(15000))) { status = t('p2pFail'); draw(); } } catch (e) { status = t('p2pFail'); draw(); } };
       j.onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); }; const jr = el('div', 'row'); jr.append(inp, j); r.append(h); box.append(r, txt('b', '', t('roomOr')), jr); }
     else { if (code) box.append(txt('b', '', t('roomCodeT')), txt('div', 'room-code', code)); }
     if (status) box.append(txt('p', 'sub', status)); box.append(x); };
@@ -1060,7 +1072,7 @@ function render(fx) {
   }
   game.just = 0;
   const hand = $('#hand'); hand.innerHTML = ''; const n = st.hands[0].length;
-  st.hands[0].forEach((c, i) => { const cost = E.costOf(st, c), ok = E.canPlayAny(st, 0, c), e = cardEl(c.id, { uid: c.uid, cost, pow: c.base + c.buff, inst: c, mini: true });
+  st.hands[0].forEach((c, i) => { const cost = E.costOf(st, c), ok = E.canPlayAny(st, 0, c), e = cardEl(c.id, { uid: c.uid, cost, pow: c.base + c.buff, inst: c, mini: true, noHold: true });
     if (!ok || game.busy || st.over) e.classList.add('unplayable'); if (game.sel === c.uid) e.classList.add('sel');
     e.style.transform = `rotate(${(i - (n - 1) / 2) * 3}deg) translateY(${Math.abs(i - (n - 1) / 2) * 4}px)`; e.addEventListener('pointerdown', ev => handDown(ev, c)); hand.append(e); });
   const lg = $('#log');
@@ -1091,12 +1103,13 @@ function motionPlay(prev, fx) { if (!MOTION || !game.st) return; const ease = 'c
     n.animate([{ transform: 'none', opacity: 1, filter: 'none' }, { transform: 'translateY(-8px) scale(1.08) rotate(-4deg)', opacity: 1, filter: 'brightness(2.2) saturate(.4)', offset: .3 }, { transform: 'translateY(34px) scale(.55) rotate(16deg)', opacity: 0, filter: 'brightness(.6) grayscale(1)' }], { duration: 560, easing: 'ease-in' }).onfinish = () => n.remove(); }); }
 function handDown(ev, c) {
   if (game.busy || !game.st || game.st.over || ev.button === 2) return;
-  const st = game.st, sx = ev.clientX, sy = ev.clientY, ok = () => E.canPlayAny(st, 0, c); let ghost = null;
+  const st = game.st, sx = ev.clientX, sy = ev.clientY, ok = () => E.canPlayAny(st, 0, c), src = ev.currentTarget, touch = ev.pointerType === 'touch' || ev.pointerType === 'pen', t0 = Date.now(); let ghost = null; if (touch) ev.preventDefault();
   const inCol = e => $$('.col').find(col => { const r = col.getBoundingClientRect(); return e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom; });
-  const move = e => { if (!ghost && Math.hypot(e.clientX - sx, e.clientY - sy) > 8) { if (!ok()) return; game.sel = c.uid; render(); ghost = cardEl(c.id, { pow: c.base + c.buff, cost: E.costOf(st, c), mini: true }); ghost.classList.add('ghost'); ghost.style.setProperty('--w', '124px'); document.body.append(ghost); }
+  const move = e => { if (!ghost && Math.hypot(e.clientX - sx, e.clientY - sy) > 8) { if (!ok()) return; game.sel = c.uid; /* sin redibujar la mano: en pantallas táctiles, quitar del documento la carta pulsada corta el gesto */ $$('#hand .card').forEach(h => h.classList.toggle('sel', h === src)); $$('.col').forEach(col => { const can = E.canPlay(st, 0, c, +col.dataset.l); col.classList.toggle('droppable', can); col.classList.toggle('nodrop', !can); }); ghost = cardEl(c.id, { pow: c.base + c.buff, cost: E.costOf(st, c), mini: true, noHold: true }); ghost.classList.add('ghost'); ghost.style.setProperty('--w', '124px'); document.body.append(ghost); }
     if (ghost) { ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px'; const hc = inCol(e); $$('.col').forEach(col => col.classList.toggle('hover', col === hc)); } };
   const up = e => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (game.st !== st) { if (ghost) ghost.remove(); return; }
     if (ghost) { ghost.remove(); const col = inCol(e); if (col && col.classList.contains('droppable')) doPlay(c.uid, +col.dataset.l); else { game.sel = null; render(); } }
+    else if (touch) { if (e.type === 'pointerup' && Date.now() - t0 < 700) setTimeout(() => { if (game.st === st) showDetail(c.id, c); }, 40); /* un instante después: el toque también genera un clic, que si no cerraría la ficha recién abierta */ } // en móvil: tocar la carta enseña su información; para jugarla se arrastra a una zona
     else { if (!ok()) { AU.sfx('error'); toast(E.costOf(st, c) > st.energy[0] ? t('noEnergy') : t('cantHere')); return; } game.sel = game.sel === c.uid ? null : c.uid; render(); } };
   addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }

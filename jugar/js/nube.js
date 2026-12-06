@@ -44,6 +44,18 @@ G.NUBE = { on, user: () => ses ? { uid: ses.uid, email: ses.email } : null,
   nombre(n) { return call('/rest/v1/rpc/cambiar_nombre', { method: 'POST', body: { p_nombre: n } }); },
   async hora() { const t0 = Date.now(), ms = await req('/rest/v1/rpc/ahora', { method: 'POST', body: {} }); return +ms - (t0 + Date.now()) / 2; }, // diferencia entre la hora del servidor y la de este ordenador
   canje(S, mensaje) { return call('/rest/v1/rpc/canjear', { method: 'POST', body: { p_mensaje: mensaje, p_nombre: S.name, p_pid: S.pid } }); },
+  // canal en tiempo real del servidor (Supabase Realtime): lo que envía un jugador le llega al otro pasando por el servidor.
+  // Así las partidas en línea funcionan en cualquier red (wifi, datos del móvil...), cosa que la conexión directa entre navegadores no garantiza.
+  // Devuelve { send(obj), close(), onjoin, onmsg(obj), onclose }.
+  canal(tema) { const T = 'realtime:' + tema, C = { onjoin: null, onmsg: null, onclose: null }; let ws = null, ref = 0, hb = 0, dentro = false, fin = false, caidas = 0;
+    const tx = (topic, event, payload) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ topic, event, payload, ref: String(++ref) })); };
+    const abrir = () => { try { ws = new WebSocket(URL0.replace(/^http/, 'ws') + '/realtime/v1/websocket?apikey=' + q(KEY) + '&vsn=1.0.0'); } catch (e) { fin = true; if (C.onclose) C.onclose(); return; }
+      ws.onopen = () => { tx(T, 'phx_join', { config: { broadcast: { ack: false, self: false }, presence: { key: '' }, private: false } }); clearInterval(hb); hb = setInterval(() => tx('phoenix', 'heartbeat', {}), 25000); };
+      ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } if (!m || m.topic !== T) return;
+        if (m.event === 'phx_reply' && !dentro) { if (m.payload && m.payload.status === 'ok') { dentro = true; caidas = 0; if (C.onjoin) C.onjoin(); } else { C.close(); if (C.onclose) C.onclose(); } }
+        else if (m.event === 'broadcast' && m.payload && m.payload.event === 'm' && C.onmsg) C.onmsg(m.payload.payload); };
+      ws.onclose = () => { clearInterval(hb); dentro = false; if (fin) return; if (++caidas > 4) { fin = true; if (C.onclose) C.onclose(); return; } setTimeout(() => { if (!fin) abrir(); }, 1200); }; }; // si se cae la conexión se vuelve a entrar (hasta 4 veces seguidas)
+    C.send = o => { if (dentro) tx(T, 'broadcast', { type: 'broadcast', event: 'm', payload: o }); }; C.close = () => { fin = true; clearInterval(hb); const w = ws; ws = null; try { if (w) w.close(); } catch (e) {} }; abrir(); return C; },
   sala: {
     crear(codigo, oferta, publica) { return call('/rest/v1/salas', { method: 'POST', ...min, body: { codigo, anfitrion: ses.uid, oferta, publica: !!publica, estado: 'esperando' } }); },
     async leer(codigo) { const r = await call(`/rest/v1/salas?codigo=eq.${q(codigo)}&select=codigo,oferta,respuesta,estado,creada`); return (r && r[0]) || null; },
