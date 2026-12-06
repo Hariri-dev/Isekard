@@ -1068,3 +1068,17 @@ html:lang(ja) .mode-btns b, html:lang(ja) .end b, html:lang(ja) .btn { font-size
 .mis-chest .chest { flex: none; scale: .8; filter: grayscale(.7) brightness(.8); } .mis-chest b:empty { display: none; }
 .mis-chest.can { cursor: pointer; border-color: #fff3c4; background: linear-gradient(#ffe27a, #f0a81e); color: #2a1650; box-shadow: 0 0 14px rgba(255, 212, 122, .8); animation: clready 1s ease-in-out infinite alternate; } .mis-chest.can .chest { filter: none; }
 .mis-chest.got { border-color: #8fffb0; color: #8fffb0; } .mis-chest.got .chest { filter: none; opacity: .75; }
+
+/* ================= HUD en móvil (vertical): dos filas para que nada se monte =================
+   Arriba: avatar, nombre y rango, nivel de colección, buzón y ajustes. Debajo: los cuatro recursos, repartidos a lo ancho. */
+@media (max-width: 600px) and (orientation: portrait) {
+  #hud { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "l r" "m m"; align-items: center; gap: 6px 8px; padding: 6px 8px 8px; }
+  #hud .hud-l { grid-area: l; min-width: 0; gap: 8px; } #hud .hud-r { grid-area: r; gap: 6px; }
+  #hud .who { display: flex; min-width: 0; flex: 0 1 auto; } #hud .who b { max-width: none; font-size: calc(13.5px * var(--z-txt, 1)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+  #hud .who small { display: block; font-size: calc(10.5px * var(--z-txt, 1)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #hud #clBadge { flex: none; }
+  #hud .hud-m { grid-area: m; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; width: 100%; }
+  #hud .hud-m .res { min-width: 0; justify-content: center; padding: 3px 6px 3px 4px; gap: 4px; font-size: calc(13px * var(--z-txt, 1)); }
+  #hud .hud-m .res b { min-width: 0; overflow: hidden; text-overflow: clip; white-space: nowrap; } #hud .hud-m .res .ico { flex: none; }
+}
+@media (max-width: 340px) and (orientation: portrait) { #hud .hud-m .res { font-size: calc(11.5px * var(--z-txt, 1)); padding: 3px 4px 3px 2px; gap: 2px; } #hud .who small { display: none; } }
