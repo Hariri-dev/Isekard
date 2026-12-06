@@ -129,12 +129,15 @@ h2 { margin: 0; font-size: clamp(34px, 5vw, 60px); font-weight: 900; font-style:
 .fine { font-size: 14px; color: #cfc4ee; margin: 18px 0 0; max-width: 60ch; }
 
 /* descarga */
-.dl { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(20px, 4vw, 56px); align-items: start; }
-.steps { list-style: none; counter-reset: s; padding: 0; margin: 0; display: grid; gap: 18px; }
-.steps li { counter-increment: s; position: relative; padding: 4px 0 4px 70px; min-height: 52px; } .steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 52px; height: 52px; display: grid; place-items: center; font-weight: 900; font-style: italic; font-size: 24px; color: var(--ink); background: linear-gradient(#ffe9a8, #ffb84a); border: 2px solid var(--ink); border-radius: 14px; rotate: -4deg; box-shadow: 0 4px 0 var(--ink); }
-.steps b { display: block; font-size: 18px; } .steps span { color: #e6dcff; }
-.dl-card { padding: 26px; border-radius: 22px; background: linear-gradient(160deg, rgba(255, 143, 192, .22), rgba(95, 224, 192, .12)); border: 1.5px solid var(--line); box-shadow: 0 20px 50px rgba(8, 2, 40, .45); }
-.dl-meta { display: flex; gap: 22px; margin-bottom: 18px; font-weight: 700; } .dl-meta span b { display: block; font-size: 22px; font-weight: 900; color: var(--gold); }
+.plats { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(14px, 2vw, 24px); align-items: stretch; }
+.plat { position: relative; display: flex; flex-direction: column; gap: 16px; padding: 26px 24px 24px; border-radius: 22px; background: linear-gradient(165deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03)); border: 1.5px solid var(--line); }
+.plat.me { background: linear-gradient(160deg, rgba(255, 143, 192, .24), rgba(95, 224, 192, .12)); border-color: var(--gold); box-shadow: 0 20px 50px rgba(8, 2, 40, .45); }
+.plat .you { position: absolute; top: -13px; left: 22px; padding: 3px 12px; border-radius: 999px; background: var(--gold); color: var(--ink); font-weight: 800; font-size: 13px; }
+.plat-h { display: flex; align-items: center; gap: 14px; } .plat-h svg { width: 52px; height: 52px; flex: none; fill: none; stroke: var(--gold); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; } .plat-h svg .f { fill: var(--sakura); stroke: none; }
+.plat h3 { margin: 0; font-size: 24px; font-weight: 900; font-style: italic; line-height: 1.1; } .plat-h p { margin: 2px 0 0; font-size: 14px; font-weight: 600; opacity: .8; }
+.plat ol { margin: 0; padding: 0 0 0 22px; display: grid; gap: 9px; color: #e6dcff; font-size: 15.5px; flex: 1; align-content: start; } .plat ol li::marker { font-weight: 900; color: var(--gold); }
+.plat-meta { margin: 0; font-size: 14px; font-weight: 700; color: var(--gold); } .plat .btn { align-self: stretch; text-align: center; }
+#descargar .fine { margin-top: 22px; max-width: 80ch; }
 footer { padding: 34px clamp(16px, 5vw, 64px) 46px; display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: baseline; background: #0f0930; font-size: 14px; color: #bfb3e6; } footer b { color: var(--gold); font-style: italic; font-size: 18px; } footer a { font-weight: 700; margin-right: 14px; }
 
 /* ficha de carta */
@@ -148,7 +151,7 @@ footer { padding: 34px clamp(16px, 5vw, 64px) 46px; display: flex; flex-wrap: wr
 
 @media (max-width: 860px) {
   #top { gap: 8px; padding: 8px 10px; } .brand { font-size: 19px; } #nav { overflow-x: auto; scrollbar-width: none; margin-left: 0; flex: 1; } #nav a { padding: 7px 10px; font-size: 13px; white-space: nowrap; }
-  .hero { padding-top: 84px; } .hero-in, .donate, .dl, .m-in { grid-template-columns: 1fr; } .summon { margin: 0 auto; width: min(420px, 92%); order: -1; } .box { width: min(260px, 70%); margin: 0 auto; }
+  .hero { padding-top: 84px; } .hero-in, .donate, .plats, .m-in { grid-template-columns: 1fr; } .summon { margin: 0 auto; width: min(420px, 92%); order: -1; } .box { width: min(260px, 70%); margin: 0 auto; }
   .filters { position: static; } .grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 20px 12px; } .m-card { width: min(260px, 80%); margin: 0 auto; } .m-in { padding: 44px 18px 22px; }
 }
 @media (max-width: 430px) { #nav a { padding: 6px 7px; font-size: 12px; } .brand { font-size: 16px; } .lang button { padding: 6px 8px; font-size: 12px; } }
@@ -235,14 +238,8 @@ footer { padding: 34px clamp(16px, 5vw, 64px) 46px; display: flex; flex-wrap: wr
 <section id="descargar" class="sec alt">
   <div class="wrap">
     <h2 data-t="dlT"></h2><p class="sub" data-t="dlS"></p>
-    <div class="dl">
-      <ol class="steps"><li><b data-t="st1T"></b><span data-t="st1"></span></li><li><b data-t="st2T"></b><span data-t="st2"></span></li><li><b data-t="st3T"></b><span data-t="st3"></span></li></ol>
-      <div class="dl-card">
-        <div class="dl-meta" id="dlMeta"></div>
-        <div class="cta" id="dlBtns"></div>
-        <p class="fine" data-t="dlReq"></p>
-      </div>
-    </div>
+    <div class="plats" id="plats"></div>
+    <p class="fine" data-t="dlReq"></p>
   </div>
 </section>
 </main>
@@ -271,17 +268,20 @@ footer { padding: 34px clamp(16px, 5vw, 64px) 46px; display: flex; flex-wrap: wr
 // Cambia solo el texto que está entre comillas. Guarda y recarga la página.
 window.SNAPO_WEB = {
 
-  // DESCARGA. Sube el juego comprimido en un .zip a donde quieras (Google Drive, Mega, itch.io, GitHub...)
-  // y pega aquí la dirección de descarga. Mientras esté vacío, el botón dice "Disponible pronto".
+  // DESCARGA PARA ORDENADOR (Windows). Nombre o dirección del archivo que se descarga.
+  // 'ISEKARD.exe' funciona tal cual si subes ISEKARD.exe junto a esta página (está en la carpeta web).
+  // Si lo subes a otro sitio (Google Drive, Mega, itch.io...), pega aquí la dirección entera: 'https://...'
+  // Vacío (''): el botón dice "Disponible pronto".
   descarga: {
-    url: '',
+    url: 'ISEKARD.exe',
     version: '',          // por ejemplo '1.0'. Vacío: no se muestra.
-    peso: ''              // por ejemplo '8 MB'. Vacío: no se muestra.
+    peso: ''              // por ejemplo '9 MB'. Vacío: no se muestra.
   },
 
-  // JUGAR EN EL NAVEGADOR. 'index.html': el botón sale solo si has subido la carpeta ENTERA del juego (la web queda en /web/).
-  // Si el juego está en otra dirección, pégala entera aquí ('https://...'). Pon '' para quitar el botón.
-  jugarOnline: 'index.html',
+  // JUEGO PARA MÓVIL (Android y iPhone) Y PARA JUGAR EN EL NAVEGADOR. Dirección donde está el juego.
+  // 'jugar/index.html' funciona tal cual si subes la carpeta "jugar" junto a esta página (está en la carpeta web).
+  // Vacío (''): los botones de móvil dicen "Disponible pronto".
+  movil: 'jugar/index.html',
 
   // ARTE PROPIO. Pon true solo si subes también la carpeta "art" junto a esta página.
   arte: false,
@@ -1885,7 +1885,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = API; else 
 'use strict';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const CFG = window.SNAPO_WEB || {}, DB = window.DB, CARD = window.CARD, CARDS = DB.CARDS.filter(c => !c.token), FAC = CARD.FACTIONS, okUrl = u => /^https?:\/\//.test(String(u || ''));
+const CFG = window.SNAPO_WEB || {}, DB = window.DB, CARD = window.CARD, CARDS = DB.CARDS.filter(c => !c.token), FAC = CARD.FACTIONS, okUrl = u => /^https?:\/\//.test(String(u || '')), okLink = u => okUrl(u) || /^[\w.\-\/ ]+$/.test(String(u || '')); // okLink: también un archivo o carpeta que está junto a la página
 const T = {
   es: { navCards: 'Cartas', navCodes: 'Códigos', navDonate: 'Apoyar', navDownload: 'Descargar', heroA: 'ISEKARD', heroB: 'Cartas de otro mundo', heroLead: 'Cruza la puerta, reúne a tus personajes y gana dos de las tres zonas. Partidas cortas, mazos de 12 cartas y seis facciones para combinar.',
     ctaDownload: 'Descargar el juego', ctaCards: 'Ver las cartas', fCards: 'cartas', fFactions: 'facciones', fTurns: 'turnos por partida',
@@ -1895,8 +1895,8 @@ const T = {
     active: 'Activo', soon: 'Próximamente', expired: 'Caducado', copy: 'Copiar código', copied: 'Código copiado', until: d => 'Hasta el ' + d, from: d => 'Desde el ' + d, noEnd: 'Sin fecha de caducidad', hidden: 'Se revelará pronto', noCodes: 'Ahora mismo no hay códigos. Vuelve pronto: aparecerán aquí en cuanto se publiquen.',
     rw: { creditos: 'Créditos', boosters: 'Boosters', lingotes: 'Lingotes', puntos: 'Puntos de personaje', xp: 'Puntos de pase', carta: 'Carta', skin: 'Skin', borde: 'Borde', regalo: 'Regalo sorpresa' },
     donT: 'Apoya el juego', donS: 'ISEKARD es gratis y lo seguirá siendo. Si te gusta y quieres echar una mano, puedes donar lo que quieras.', don1: 'Más cartas, skins y arte nuevo', don2: 'Mantener el servidor para jugar en línea', don3: 'Tiempo para seguir mejorando el juego', donFine: 'Donar es voluntario y no da ventajas dentro del juego. El pago se hace en la página externa que elijas, no aquí.', donOff: 'Las donaciones aún no están abiertas.', donWith: n => 'Donar con ' + n,
-    dlT: 'Descargar', dlS: 'Gratis, para Windows. No hay que instalar nada.', st1T: 'Descarga el archivo', st1: 'Es un .zip con todo el juego dentro.', st2T: 'Descomprímelo', st2: 'Clic derecho sobre el .zip y "Extraer todo".', st3T: 'Abre ISEKARD.exe', st3: 'El juego se abre a pantalla completa. Crea tu cuenta y a jugar.',
-    dlBtn: 'Descargar para Windows', dlOff: 'Disponible pronto', playWeb: 'Jugar en el navegador', version: 'Versión', size: 'Tamaño', price: 'Precio', free: 'Gratis', dlReq: 'Necesitas Windows 10 u 11 con Microsoft Edge (ya viene instalado) y conexión a internet para jugar en línea.',
+    dlT: 'Descargar', dlS: 'Gratis. Elige dónde quieres jugar: el progreso va con tu cuenta, así que puedes cambiar de aparato cuando quieras.', pWin: 'Ordenador', pWinS: 'Windows 10 y 11', pAnd: 'Android', pAndS: 'Móvil y tableta', pIos: 'iPhone y iPad', pIosS: 'iOS y iPadOS', pYou: 'Tu aparato', winBtn: 'Descargar ISEKARD.exe', mobBtn: 'Abrir el juego', winSt: ['Descarga ISEKARD.exe. Es un solo archivo, no hay que instalar nada.', 'Ábrelo con doble clic. Si Windows avisa de que no lo conoce, pulsa «Más información» y «Ejecutar de todas formas».', 'El juego se abre a pantalla completa. Crea tu cuenta y a jugar.'], andSt: ['Pulsa «Abrir el juego» desde Chrome.', 'Abre el menú ⋮ y elige «Instalar aplicación» o «Añadir a pantalla de inicio».', 'Tendrás el icono de ISEKARD junto a tus otras apps, a pantalla completa.'], iosSt: ['Pulsa «Abrir el juego» desde Safari.', 'Toca el botón Compartir y elige «Añadir a pantalla de inicio».', 'Abre ISEKARD desde su icono: se ve a pantalla completa, como una app.'],
+    dlBtn: 'Descargar para Windows', dlOff: 'Disponible pronto', playWeb: 'Jugar en el navegador', version: 'Versión', size: 'Tamaño', price: 'Precio', free: 'Gratis', dlReq: 'Ordenador: Windows 10 u 11 con Microsoft Edge (ya viene instalado). Móvil: Chrome en Android o Safari en iPhone. Hace falta conexión a internet para jugar en línea.',
     foot: 'Un juego de cartas hecho por fans de los juegos de cartas.', skins: { base: 'Normal', gala: 'Gala', sombra: 'Sombra', neon: 'Neón', verano: 'Verano' } },
   en: { navCards: 'Cards', navCodes: 'Codes', navDonate: 'Support', navDownload: 'Download', heroA: 'ISEKARD', heroB: 'Cards from another world', heroLead: 'Step through the gate, gather your characters and win two of the three zones. Short matches, 12-card decks and six factions to mix.',
     ctaDownload: 'Download the game', ctaCards: 'See the cards', fCards: 'cards', fFactions: 'factions', fTurns: 'turns per match',
@@ -1906,8 +1906,8 @@ const T = {
     active: 'Active', soon: 'Coming soon', expired: 'Expired', copy: 'Copy code', copied: 'Code copied', until: d => 'Until ' + d, from: d => 'From ' + d, noEnd: 'No expiry date', hidden: 'Revealed soon', noCodes: 'There are no codes right now. Check back soon: they show up here as soon as they are published.',
     rw: { creditos: 'Credits', boosters: 'Boosters', lingotes: 'Bars', puntos: 'Character points', xp: 'Pass points', carta: 'Card', skin: 'Skin', borde: 'Border', regalo: 'Surprise gift' },
     donT: 'Support the game', donS: 'ISEKARD is free and will stay free. If you enjoy it and want to help, you can donate any amount.', don1: 'More cards, skins and new art', don2: 'Keeping the online server running', don3: 'Time to keep improving the game', donFine: 'Donating is optional and gives no in-game advantage. Payment happens on the external page you choose, not here.', donOff: 'Donations are not open yet.', donWith: n => 'Donate with ' + n,
-    dlT: 'Download', dlS: 'Free, for Windows. Nothing to install.', st1T: 'Download the file', st1: 'A .zip with the whole game inside.', st2T: 'Unzip it', st2: 'Right-click the .zip and choose "Extract all".', st3T: 'Open ISEKARD.exe', st3: 'The game opens in full screen. Create your account and play.',
-    dlBtn: 'Download for Windows', dlOff: 'Available soon', playWeb: 'Play in the browser', version: 'Version', size: 'Size', price: 'Price', free: 'Free', dlReq: 'You need Windows 10 or 11 with Microsoft Edge (already installed) and an internet connection to play online.',
+    dlT: 'Download', dlS: 'Free. Pick where you want to play: progress lives in your account, so you can switch devices any time.', pWin: 'Computer', pWinS: 'Windows 10 and 11', pAnd: 'Android', pAndS: 'Phone and tablet', pIos: 'iPhone and iPad', pIosS: 'iOS and iPadOS', pYou: 'Your device', winBtn: 'Download ISEKARD.exe', mobBtn: 'Open the game', winSt: ['Download ISEKARD.exe. It is a single file, nothing to install.', 'Double-click it. If Windows says it does not recognise it, choose “More info” and “Run anyway”.', 'The game opens in full screen. Create your account and play.'], andSt: ['Tap “Open the game” in Chrome.', 'Open the ⋮ menu and choose “Install app” or “Add to Home screen”.', 'The ISEKARD icon appears with your other apps, in full screen.'], iosSt: ['Tap “Open the game” in Safari.', 'Tap the Share button and choose “Add to Home Screen”.', 'Open ISEKARD from its icon: it runs full screen, like an app.'],
+    dlBtn: 'Download for Windows', dlOff: 'Available soon', playWeb: 'Play in the browser', version: 'Version', size: 'Size', price: 'Price', free: 'Free', dlReq: 'Computer: Windows 10 or 11 with Microsoft Edge (already installed). Mobile: Chrome on Android or Safari on iPhone. You need an internet connection to play online.',
     foot: 'A card game made by fans of card games.', skins: { base: 'Base', gala: 'Gala', sombra: 'Shadow', neon: 'Neon', verano: 'Summer' } } };
 let PACK = window.SNAPO_PACK || window.SNAPO_CONTENIDO || {};
 let LANG = 'es'; try { const s = localStorage.getItem('snapo_web_lang'); LANG = s === 'en' || s === 'es' ? s : (navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en'; } catch (e) {}
@@ -1956,9 +1956,13 @@ async function loadServer() { const SV = (window.SNAPO_CONTENIDO || {}).servidor
 /* ---------- donaciones y descarga ---------- */
 function extras() { const d = $('#donBtns'); d.innerHTML = ''; const L = (Array.isArray(CFG.donaciones) ? CFG.donaciones : []).filter(o => o && okUrl(o.url));
   if (!L.length) d.append(el('span', 'btn off', esc(t('donOff')))); L.forEach((o, i) => { const a = el('a', 'btn ' + (i ? 'ghost' : 'pink'), esc(t('donWith')(o.nombre || 'web'))); a.href = o.url; a.target = '_blank'; a.rel = 'noopener'; d.append(a); });
-  const D = CFG.descarga || {}, b = $('#dlBtns'); b.innerHTML = ''; if (okUrl(D.url)) { const a = el('a', 'btn gold', esc(t('dlBtn'))); a.href = D.url; a.rel = 'noopener'; b.append(a); } else b.append(el('span', 'btn off', esc(t('dlOff'))));
-  const jo = CFG.jugarOnline === 'index.html' ? (window.WEB_ROOT === '../' ? '../index.html' : '') : CFG.jugarOnline; /* 'index.html' = el juego está una carpeta más arriba */ if (jo) { const a = el('a', 'btn ghost', esc(t('playWeb'))); a.href = jo; b.append(a); }
-  $('#dlMeta').innerHTML = [[t('price'), t('free')], D.version ? [t('version'), D.version] : 0, D.peso ? [t('size'), D.peso] : 0].filter(Boolean).map(([k, v]) => `<span><b>${esc(v)}</b>${esc(k)}</span>`).join('');
+  const D = CFG.descarga || {}, jo = CFG.jugarOnline === 'index.html' ? (window.WEB_ROOT === '../' ? '../index.html' : '') : CFG.jugarOnline, mob = CFG.movil != null ? CFG.movil : jo; // "jugarOnline" es el nombre antiguo de "movil"
+  const ua = navigator.userAgent || '', me = /android/i.test(ua) ? 'and' : /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1) ? 'ios' : /windows/i.test(ua) ? 'win' : '';
+  const ICO = { win: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="8" width="38" height="25" rx="4"/><path d="M18 41h12M24 33v8"/><path class="f" d="M24 14l2 5 5 .6-3.8 3.4 1 5-4.2-2.6-4.2 2.6 1-5-3.8-3.4 5-.6z"/></svg>', and: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="4" width="22" height="40" rx="5"/><path d="M21 38h6"/><path class="f" d="M24 13l1.8 4.6 4.8.5-3.6 3.200 1 4.700-4-2.5-4 2.5 1-4.700-3.6-3.200 4.8-.5z"/></svg>', ios: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="4" width="22" height="40" rx="6"/><path d="M20 8h8"/><path class="f" d="M24 14l1.8 4.6 4.8.5-3.6 3.200 1 4.700-4-2.5-4 2.5 1-4.700-3.6-3.200 4.8-.5z"/></svg>' };
+  const P = [['win', t('pWin'), t('pWinS'), t('winSt'), D.url, t('winBtn'), true], ['and', t('pAnd'), t('pAndS'), t('andSt'), mob, t('mobBtn')], ['ios', t('pIos'), t('pIosS'), t('iosSt'), mob, t('mobBtn')]].sort((a, b) => (b[0] === me) - (a[0] === me));
+  const box = $('#plats'); box.innerHTML = ''; P.forEach(([k, name, sub, steps, url, btn, file]) => { const c = el('article', 'plat' + (k === me ? ' me' : ''), `${k === me ? `<span class="you">${esc(t('pYou'))}</span>` : ''}<div class="plat-h">${ICO[k]}<div><h3>${esc(name)}</h3><p>${esc(sub)}</p></div></div><ol>${steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`);
+    if (file && (D.version || D.peso)) c.append(el('p', 'plat-meta', [D.version ? t('version') + ' ' + esc(D.version) : '', D.peso ? esc(D.peso) : ''].filter(Boolean).join(' · ')));
+    if (okLink(url)) { const a = el('a', 'btn ' + (k === me || (!me && file) ? 'gold' : 'ghost'), esc(btn)); a.href = url; a.rel = 'noopener'; if (file && !okUrl(url)) a.setAttribute('download', ''); c.append(a); } else c.append(el('span', 'btn off', esc(t('dlOff')))); box.append(c); });
   $('#redes').innerHTML = (Array.isArray(CFG.redes) ? CFG.redes : []).filter(o => o && okUrl(o.url)).map(o => `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.nombre)}</a>`).join(''); }
 
 /* ---------- portada: círculo de invocación y tres cartas ---------- */
@@ -1982,7 +1986,7 @@ $('#mX').onclick = closeCard; $('#modal').onclick = e => { if (e.target.id === '
 addEventListener('keydown', e => { if ($('#modal').hidden) return; if (e.key === 'Escape') closeCard(); else if (e.key === 'ArrowLeft') openCard(cur - 1); else if (e.key === 'ArrowRight') openCard(cur + 1); });
 const onScroll = () => { const y = scrollY; $('#top').classList.toggle('solid', y > 40); if (y < innerHeight) document.documentElement.style.setProperty('--sy', y); }; addEventListener('scroll', onScroll, { passive: true }); onScroll();
 const spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.go === e.target.id)); }), { rootMargin: '-45% 0px -50% 0px' }); $$('main section').forEach(s => spy.observe(s));
-const rv = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); } }), { threshold: .12 }); $$('.sec h2, .sec .sub, .filters, .ema-row, .donate > div, .steps li, .dl-card').forEach((e, i) => { e.classList.add('rv'); e.style.transitionDelay = (i % 3) * 80 + 'ms'; rv.observe(e); });
+const rv = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); } }), { threshold: .12 }); $$('.sec h2, .sec .sub, .filters, .ema-row, .donate > div').forEach((e, i) => { e.classList.add('rv'); e.style.transitionDelay = (i % 3) * 80 + 'ms'; rv.observe(e); });
 (function petals() { const cv = $('#petals'); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; const cx = cv.getContext('2d'); let W, H, P = [];
   const rs = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; }; rs(); addEventListener('resize', rs);
   const mk = top => ({ x: Math.random() * W, y: top ? -20 : Math.random() * H, s: 5 + Math.random() * 7, vy: .35 + Math.random() * .8, vx: -.5 + Math.random() * .3, a: Math.random() * 6.3, va: .01 + Math.random() * .03, w: Math.random() * 6.3, c: Math.random() < .25 ? '#ffe9f4' : Math.random() < .5 ? '#ffb3d6' : '#ff8fc0' });
