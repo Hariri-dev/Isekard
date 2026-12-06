@@ -1,0 +1,12 @@
+@font-face { font-family: 'Montserrat'; src: url('../fonts/Montserrat.ttf') format('truetype'); font-weight: 100 900; font-style: normal; font-display: block; }
+@font-face { font-family: 'Montserrat'; src: url('../fonts/Montserrat-Italic.ttf') format('truetype'); font-weight: 100 900; font-style: italic; font-display: block; }
+@font-face { font-family: 'Lora'; src: url('../fonts/Lora.ttf') format('truetype'); font-weight: 400 700; font-style: normal; font-display: block; }
+@font-face { font-family: 'Lora'; src: url('../fonts/Lora-Italic.ttf') format('truetype'); font-weight: 400 700; font-style: italic; font-display: block; }
+@font-face { font-family: 'Bonum'; src: url('../fonts/Bonum-Bold.otf') format('opentype'); font-weight: 100 900; font-style: normal; font-display: block; }
+@font-face { font-family: 'Bonum'; src: url('../fonts/Bonum-BoldItalic.otf') format('opentype'); font-weight: 100 900; font-style: italic; font-display: block; }
+@font-face { font-family: 'Chorus'; src: url('../fonts/Chorus-Italic.otf') format('opentype'); font-weight: 100 900; font-style: normal; font-display: block; }
+@font-face { font-family: 'Chorus'; src: url('../fonts/Chorus-Italic.otf') format('opentype'); font-weight: 100 900; font-style: italic; font-display: block; }
+@font-face { font-family: 'Gillius'; src: url('../fonts/Gillius-Regular.otf') format('opentype'); font-weight: 100 500; font-style: normal; font-display: block; }
+@font-face { font-family: 'Gillius'; src: url('../fonts/Gillius-Bold.otf') format('opentype'); font-weight: 600 900; font-style: normal; font-display: block; }
+@font-face { font-family: 'Gillius'; src: url('../fonts/Gillius-Italic.otf') format('opentype'); font-weight: 100 500; font-style: italic; font-display: block; }
+@font-face { font-family: 'Gillius'; src: url('../fonts/Gillius-BoldItalic.otf') format('opentype'); font-weight: 600 900; font-style: italic; font-display: block; }
