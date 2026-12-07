@@ -271,7 +271,7 @@ function badge(kind, x, y, n, ink) { const ch = kind === 'up' || kind === 'down'
 
 /* ---------- variantes (skins): mismo personaje con otro vestuario, paleta y escena ---------- */
 const SKINS = ['base', 'gala', 'sombra', 'neon', 'verano']; packExtras(SKINS);
-const EVSKINS = ['navidad', 'halloween', 'lunar']; EVSKINS.forEach(v => { if (!SKINS.includes(v)) SKINS.push(v); }); // skins de temporada: solo se consiguen en la tienda de su evento
+const EVSKINS = ['navidad', 'halloween', 'lunar', 'infinito']; EVSKINS.forEach(v => { if (!SKINS.includes(v)) SKINS.push(v); }); // skins de temporada: solo se consiguen en la tienda de su evento
 const pk = (a, h, sh) => a[(h >>> sh) % a.length];
 // fondo de variante: misma familia de escena, pero con paleta, astro y detalles propios de cada carta
 function skinBg(id, v, scene) { const h = hash(id + v + 'bg');
@@ -299,9 +299,11 @@ function applyVariant(card, v) { // cada carta combina a su manera el tema de la
   if (v === 'halloween') { const C = pk([['#1c1228', '#ff8a2a', '#8a4fd0'], ['#2a0c3a', '#b06af0', '#ff8a2a'], ['#141414', '#ff6a1a', '#7ed66a']], h, 3);
     Object.assign(L, { outfit: 'shadow', c1: C[0], c2: C[1], c3: C[2], head: L.animal ? 'wizard' : 'witch', eye: pk(['#ff8a2a', '#b06af0', '#7ed66a'], h, 5), mouth: pk(['smirk', 'grin', 'smirk'], h, 9), blush: false, ahoge: false, hair: dark(L.hair, .25) }); bg = skinBg(card.id, 'sombra', 'ruinas'); }
   if (v === 'lunar') { Object.assign(L, { outfit: 'gala', c1: pk(['#c81c24', '#a8141c', '#d8322a'], h, 3), c2: '#ffe27a', c3: '#ffd24a', head: fem ? pk(['flower', 'tiara', 'bow'], h, 7) : pk(['crown', null, 'clip'], h, 7), back: fem ? 'buns' : L.back, prop: null, armR: pk(['chest', 'wave'], h, 9), armL: 'down', mouth: pk(['smile', 'grin'], h, 11), brows: 'soft', ahoge: false }); bg = skinBg(card.id, 'gala', 'salon'); }
+  if (v === 'infinito') { const C = pk([['#3a1c7a', '#ffd56a'], ['#2a1260', '#ffcf4a'], ['#4a2494', '#fff0a8'], ['#241050', '#ffb84a']], h, 3); // gala de amatista y oro bajo un cielo de estrellas
+    Object.assign(L, { outfit: 'gala', c1: C[0], c2: '#f3dcff', c3: C[1], head: fem ? pk(['tiara', 'crown', 'tiara'], h, 7) : 'crown', eye: pk(['#ffd24a', '#c58aff', '#ffcf4a'], h, 5), prop: null, armR: pk(['chest', 'raise', 'wave'], h, 9), armL: 'down', mouth: pk(['smirk', 'smile', 'grin'], h, 11), brows: 'soft', ahoge: false }); bg = { scene: 'observatorio', sky: ['#0a0424', '#3a1280', '#c58aff'], items: 'stars' }; }
   if (L.animal) { // cada animal tiene sus propias variantes: conserva su pelaje y lleva sombrero, cuello, objeto y escena acordes con la especie
     const o = card.look, T = (ASKIN[L.animal] || {})[v]; Object.assign(L, { hair: v === 'sombra' ? dark(o.hair, .32) : o.hair, hair2: v === 'sombra' ? dark(o.hair2 || o.hair, .45) : o.hair2, c2: o.c2, eye: v === 'sombra' ? '#e0364e' : o.eye, brows: v === 'sombra' ? 'angry' : o.brows, blush: o.blush, eyes: o.eyes, mouth: v === 'sombra' ? 'smile' : v === 'verano' ? 'open' : o.mouth, armR: 'down' });
-    L.c3 = { gala: '#c8324e', sombra: '#8a4fd0', neon: '#ff4fd0', verano: '#ffd24a', navidad: '#e0322a', halloween: '#ff8a2a', lunar: '#ffd24a' }[v]; if (v === 'navidad') { L.head = 'santa'; L.neck = 'scarf'; } if (v === 'halloween') { L.head = 'wizard'; L.neck = 'cape'; } if (v === 'lunar') { L.head = 'crown'; L.neck = 'medal'; }
+    L.c3 = { gala: '#c8324e', sombra: '#8a4fd0', neon: '#ff4fd0', verano: '#ffd24a', navidad: '#e0322a', halloween: '#ff8a2a', lunar: '#ffd24a', infinito: '#ffd24a' }[v]; if (v === 'navidad') { L.head = 'santa'; L.neck = 'scarf'; } if (v === 'halloween') { L.head = 'wizard'; L.neck = 'cape'; } if (v === 'lunar' || v === 'infinito') { L.head = 'crown'; L.neck = 'medal'; }
     if (T) { L.head = T[0]; L.neck = T[1]; L.item = T[2] === undefined ? null : T[2]; if (T[2] === 'wave') { L.item = null; L.armR = 'wave'; } if (T[3]) bg = typeof T[3] === 'string' ? (['salon', 'ruinas', 'arcade', 'playa'].includes(T[3]) ? skinBg(card.id, v, T[3]) : { scene: T[3], items: SCI[T[3]] || 'stars' }) : T[3]; if (T[4]) L.c3 = T[4]; } }
   return Object.assign({}, card, { look: L, bg });
 }
@@ -453,8 +455,9 @@ function svg(card, opt = {}) {
     + `<path d="M 132,2 L 138,-12 L 144,-2 L 150,-18 L 156,-2 L 162,-12 L 168,2 Z" fill="#ffe27a" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="150" cy="-4" r="2.6" fill="#ff5fa2"/>`;
   if (BD) deco = borderDeco(BD, cn, ink); // un borde especial sustituye a los adornos de rareza
   const neon = fs >= 2 ? `<path d="${WIN}" fill="none" stroke="${f.glow}" stroke-width="7" opacity=".35"/><path d="${WIN}" fill="none" stroke="#fff" stroke-width="1.6" opacity=".9" transform="translate(150,193) scale(.972) translate(-150,-193)"/>` : '';
-  const body = (out || breaks) ? `${bg}${frame}${deco}${winLine}${neon}${chr}${panel}<path d="M 18,300 V 366 H 282 V 286" fill="none" stroke="${ink}" stroke-width="${LW}"/>` : `${bg}${chr}${panel}${frame}${deco}${winLine}`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -40 328 454" class="cardsvg"><defs>${defs}</defs>${body}${BD && BORDERS[BD].img ? `<image href="${BORDERS[BD].img}" x="0" y="0" width="300" height="400" preserveAspectRatio="none"/>` : ''}${fs >= 4 && !BD ? `<path class="fr-run" d="${OUT}" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" pathLength="400" stroke-dasharray="46 154"/>` : ''}${band || plate + pill}${foot}${badges}</svg>`;
+  const decoB = BD ? '' : deco, bdTop = BD ? deco + (BORDERS[BD].img ? `<image href="${BORDERS[BD].img}" x="0" y="0" width="300" height="400" preserveAspectRatio="none"/>` : '') : ''; // un borde especial (sus adornos y, si la tiene, su imagen) va por encima de todo menos de las insignias de coste y poder: así ni el dibujo ni la banda del nombre lo cortan
+  const body = (out || breaks) ? `${bg}${frame}${decoB}${winLine}${neon}${chr}${panel}<path d="M 18,300 V 366 H 282 V 286" fill="none" stroke="${ink}" stroke-width="${LW}"/>` : `${bg}${chr}${panel}${frame}${decoB}${winLine}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -40 328 454" class="cardsvg"><defs>${defs}</defs>${body}${fs >= 4 && !BD ? `<path class="fr-run" d="${OUT}" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" pathLength="400" stroke-dasharray="46 154"/>` : ''}${band || plate + pill}${foot}${bdTop}${badges}</svg>`;
 }
 function probeArt(keys) { // comprueba de 12 en 12 qué imágenes existen. Clave 'ne01' o 'ne01_gala' -> art/ne01/base.png o art/ne01/gala.png (y, por compatibilidad, art/ne01.png o art/ne01_gala.png)
   const R = G.SNAPO_ART_ROOT || '', one = k => new Promise(res => { const j = k.indexOf('_'), id = j < 0 ? k : k.slice(0, j), sk = j < 0 ? 'base' : k.slice(j + 1), urls = [];

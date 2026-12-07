@@ -11,17 +11,18 @@ const ponIcono = pack => { const u = icono(pack); if (!u || typeof document === 
 // MODOS ESPECIALES (uno por semana) y EVENTOS DE TEMPORADA de fábrica. Se cambian en el editor > Eventos
 const MODOS = [['draft', 'Draft'], ['colina', 'Rey de la colina'], ['cafe', 'Café de apuestas'], ['prehechos', 'Mazos prehechos'], ['rapido', 'Partida rápida']];
 const EVENTOS = [
-  { id: 'navidad', n: { es: 'Navidad', en: 'Christmas', zh: '圣诞节', ja: 'クリスマス', ko: '크리스마스' }, desde: '12-01', hasta: '01-06', modos: ['prehechos', 'rapido', 'colina'], col: ['#c81c30', '#1f8a4c'], skin: 'navidad', bordes: ['navidad', 'nevada'] },
+  { id: 'navidad', n: { es: 'Navidad', en: 'Christmas', zh: '圣诞节', ja: 'クリスマス', ko: '크리스마스' }, desde: '12-01', hasta: '01-06', pSkin: 800, modos: ['prehechos', 'rapido', 'colina'], col: ['#c81c30', '#1f8a4c'], skin: 'navidad', bordes: ['navidad', 'nevada'] },
   { id: 'lunar', n: { es: 'Año Nuevo Lunar', en: 'Lunar New Year', zh: '春节', ja: '旧正月', ko: '설날' }, desde: '01-20', hasta: '02-20', modos: ['colina', 'cafe', 'draft'], col: ['#c81c24', '#d89a1c'], skin: 'lunar', bordes: ['farolillo'] },
   { id: 'verano', n: { es: 'Verano', en: 'Summer', zh: '夏日', ja: '夏', ko: '여름' }, desde: '07-01', hasta: '08-31', modos: ['rapido', 'prehechos', 'draft'], col: ['#1fa8c8', '#e0a01c'], skin: 'verano', bordes: ['tropical'] },
   { id: 'halloween', n: { es: 'Halloween', en: 'Halloween', zh: '万圣节', ja: 'ハロウィン', ko: '핼러윈' }, desde: '10-18', hasta: '11-02', modos: ['cafe', 'draft', 'colina'], col: ['#e0601a', '#5a2a9a'], skin: 'halloween', bordes: ['calabaza'] }];
 const ICONOS = [
   { k: 'creditos', n: 'Créditos', t: 'ico', c: 'coin' }, { k: 'boosters', n: 'Boosters', t: 'ico', c: 'boost' }, { k: 'lingotes', n: 'Lingotes', t: 'ico', c: 'bar' }, { k: 'puntos', n: 'Puntos de personaje', t: 'ico', c: 'pp' }, { k: 'xp', n: 'Puntos de pase', t: 'ico', c: 'xp' }, { k: 'cofre', n: 'Cofre', t: 'cofre' }, { k: 'nivelColeccion', n: 'Nivel de colección (el número va encima, en la parte de abajo)', t: 'cl' },
-  { k: 'tienda', n: 'Menú · Tienda', t: 'nav', tab: 'shop', g: '◈' }, { k: 'coleccion', n: 'Menú · Colección', t: 'nav', tab: 'collection', g: '❖' }, { k: 'jugar', n: 'Menú · Jugar', t: 'nav', tab: 'play', g: '▶' }, { k: 'pase', n: 'Menú · Pase', t: 'nav', tab: 'pass', g: '★' }, { k: 'misiones', n: 'Menú · Misiones', t: 'nav', tab: 'missions', g: '✔' },
+  { k: 'tienda', n: 'Menú · Tienda', t: 'nav', tab: 'shop', g: '◈' }, { k: 'coleccion', n: 'Menú · Colección', t: 'nav', tab: 'collection', g: '❖' }, { k: 'jugar', n: 'Menú · Jugar', t: 'nav', tab: 'play', g: '▶' }, { k: 'modos', n: 'Menú · Modos', t: 'nav', tab: 'modes', g: '⚑' }, { k: 'pase', n: 'Menú · Pase', t: 'nav', tab: 'pass', g: '★' }, { k: 'misiones', n: 'Menú · Misiones', t: 'nav', tab: 'missions', g: '✔' },
   { k: 'buzon', n: 'Botón · Buzón', t: 'btn', s: '#mailBtn', g: '✉' }, { k: 'sonido', n: 'Botón · Sonido (en partida)', t: 'btn', s: '#gMute', g: '♪' }, { k: 'ajustes', n: 'Botón · Ajustes', t: 'btn', s: '#setBtn', g: '⚙' },
   { k: 'conquista', n: 'Puntos de conquista', t: 'ico', c: 'cqp' }, { k: 'energia', n: 'Energía (en partida; el número va encima)', t: 'css', s: '.energy', def: 'img/energia.svg' }, { k: 'omen', n: 'Cubos de OMEN (en partida y al recibir los cubos al final; el número va encima)', t: 'css', s: '.snap', x: '.ov-cube', def: 'img/omen.svg' },
-  ...['Bronce', 'Plata', 'Oro', 'Diamante', 'Leyenda', 'Omega', 'Infinito'].map((n, i) => ({ k: 'rango' + i, n: 'Rango · ' + n, t: 'img' })),
-  ...['Gratuita', 'Plata', 'Oro', 'Diamante'].map((n, i) => ({ k: 'entrada' + i, n: 'Entrada de conquista · ' + n, t: 'img' }))];
+  ...[['Bronce', '0'], ['Plata', '1'], ['Oro', '2'], ['Esmeralda', 'E'], ['Diamante', '3'], ['Leyenda', '4'], ['Omega', '5'], ['Infinito', '6']].map(r => ({ k: 'rango' + r[1], n: 'Rango · ' + r[0], t: 'img' })),
+  ...['Gratuita', 'Plata', 'Oro', 'Diamante'].map((n, i) => ({ k: 'entrada' + i, n: 'Entrada de conquista · ' + n, t: 'img' })),
+  ...MODOS.map(m => ({ k: 'modo_' + m[0], n: 'Emblema del modo · ' + m[1], t: 'img' })), { k: 'modo_conq', n: 'Emblema del modo · Conquista', t: 'img' }];
 const url = v => String(v || '').replace(/["\\\n\r]/g, '');
 // estilo para pintar un icono de moneda o el cofre con una imagen propia
 const icoStyle = v => `background:url("${url(v)}") center/contain no-repeat;clip-path:none;border:0;border-radius:0;box-shadow:none`;

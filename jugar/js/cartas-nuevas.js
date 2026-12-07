@@ -1,7 +1,7 @@
 // CARTAS NUEVAS
 // Añade aquí tus cartas, una por bloque { ... }, separadas por comas, dentro de los corchetes [ ].
 // Guarda el archivo y recarga el juego (F5). La guía completa, con ejemplos y la lista de habilidades,
-// está en COMO-CAMBIAR-NOMBRES-Y-CREAR-CARTAS.txt (carpeta principal del juego).
+// está en manuales/COMO-CAMBIAR-NOMBRES-Y-CREAR-CARTAS.docx (carpeta principal del juego).
 //
 // Las líneas que empiezan por // no cuentan: son ejemplos. Para usar uno, copia el bloque sin las //.
 window.SNAPO_CARTAS_NUEVAS = [

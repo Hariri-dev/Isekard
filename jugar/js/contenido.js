@@ -1,6 +1,6 @@
 // CONTENIDO DEL JUEGO · generado por el editor (EDITOR.bat). Para cambiarlo, abre el editor.
 window.SNAPO_CONTENIDO = {
- "version": 5,
+ "version": 6,
  "servidor": {
   "url": "https://repiuimyfadsybxafpff.supabase.co",
   "clave": "sb_publishable_0ZYPXE7Me8xqwU203PMX4g_uUreDHEF"
@@ -30,6 +30,20 @@ window.SNAPO_CONTENIDO = {
     "boosters": 20
    },
    "id": "u75chl"
+  }
+ ],
+ "ofertas": [
+  {
+   "id": "lote1",
+   "titulo": "Lote de fundador",
+   "moneda": "real",
+   "precioReal": "4,99 €",
+   "enlacePago": "",
+   "contenido": {
+    "lingotes": 500,
+    "boosters": 200,
+    "creditos": 1000
+   }
   }
  ]
 };

@@ -2,4 +2,4 @@ Cada carta tiene su carpeta aquí dentro (art/ne01, art/x07, art/a03...).
 Dentro: base.png para la carta normal y gala.png, sombra.png, neon.png, verano.png para las skins.
 
 La guía completa, con la lista de códigos de todas las cartas, está en el archivo
-COMO-CAMBIAR-ARTE-Y-NOMBRES.txt de la carpeta principal del juego.
+manuales/COMO-CAMBIAR-ARTE-Y-NOMBRES.docx de la carpeta principal del juego.

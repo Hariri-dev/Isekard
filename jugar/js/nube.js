@@ -43,6 +43,9 @@ G.NUBE = { on, user: () => ses ? { uid: ses.uid, email: ses.email } : null,
   // primer nombre gratis; después cuesta lingotes, que descuenta el servidor. Responde { ok } o { ok: false, motivo: 'repetido' | 'lingotes' | 'formato' }
   nombre(n) { return call('/rest/v1/rpc/cambiar_nombre', { method: 'POST', body: { p_nombre: n } }); },
   async hora() { const t0 = Date.now(), ms = await req('/rest/v1/rpc/ahora', { method: 'POST', body: {} }); return +ms - (t0 + Date.now()) / 2; }, // diferencia entre la hora del servidor y la de este ordenador
+  // compras con dinero real ya pagadas que aún no se han entregado a esta cuenta, y marcar una como entregada (el servidor solo lo acepta una vez)
+  compras() { return call('/rest/v1/rpc/compras_pendientes', { method: 'POST', body: {} }); },
+  entregar(n) { return call('/rest/v1/rpc/entregar_compra', { method: 'POST', body: { p_n: n } }); },
   canje(S, mensaje) { return call('/rest/v1/rpc/canjear', { method: 'POST', body: { p_mensaje: mensaje, p_nombre: S.name, p_pid: S.pid } }); },
   // canal en tiempo real del servidor (Supabase Realtime): lo que envía un jugador le llega al otro pasando por el servidor.
   // Así las partidas en línea funcionan en cualquier red (wifi, datos del móvil...), cosa que la conexión directa entre navegadores no garantiza.

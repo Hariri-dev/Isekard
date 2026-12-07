@@ -350,7 +350,7 @@ window.SNAPO_WEB = {
   // Vacío (''): los botones de móvil dicen "Disponible pronto".
   movil: 'jugar/index.html',
 
-  // APK PARA ANDROID (opcional). Si tienes un archivo .apk del juego (mira COMO-PONER-DESCARGAS-Y-DONACIONES-EN-LA-WEB.txt,
+  // APK PARA ANDROID (opcional). Si tienes un archivo .apk del juego (mira manuales/COMO-PONER-DESCARGAS-Y-DONACIONES-EN-LA-WEB.docx,
   // parte "APK"), súbelo junto a esta página y escribe aquí su nombre, por ejemplo 'ISEKARD.apk'. La tarjeta de Android
   // pasará a tener el botón "Descargar APK". Vacío (''): Android se instala desde el navegador.
   apk: '',
@@ -593,7 +593,7 @@ window.SNAPO_NOMBRES = {
 // CARTAS NUEVAS
 // Añade aquí tus cartas, una por bloque { ... }, separadas por comas, dentro de los corchetes [ ].
 // Guarda el archivo y recarga el juego (F5). La guía completa, con ejemplos y la lista de habilidades,
-// está en COMO-CAMBIAR-NOMBRES-Y-CREAR-CARTAS.txt (carpeta principal del juego).
+// está en manuales/COMO-CAMBIAR-NOMBRES-Y-CREAR-CARTAS.docx (carpeta principal del juego).
 //
 // Las líneas que empiezan por // no cuentan: son ejemplos. Para usar uno, copia el bloque sin las //.
 window.SNAPO_CARTAS_NUEVAS = [
@@ -616,7 +616,7 @@ window.SNAPO_CARTAS_NUEVAS = [
 <script type="text/plain" id="lib-contenido">
 // CONTENIDO DEL JUEGO · generado por el editor (EDITOR.bat). Para cambiarlo, abre el editor.
 window.SNAPO_CONTENIDO = {
- "version": 5,
+ "version": 9,
  "servidor": {
   "url": "https://repiuimyfadsybxafpff.supabase.co",
   "clave": "sb_publishable_0ZYPXE7Me8xqwU203PMX4g_uUreDHEF"
@@ -646,6 +646,58 @@ window.SNAPO_CONTENIDO = {
     "boosters": 20
    },
    "id": "u75chl"
+  }
+ ],
+ "ofertas": [
+  {
+   "id": "lote1",
+   "titulo": "Lote de fundador",
+   "moneda": "real",
+   "precioReal": "4,99 €",
+   "enlacePago": "",
+   "contenido": {
+    "lingotes": 500,
+    "boosters": 200,
+    "creditos": 1000
+   }
+  }
+ ],
+ "pasePago": {
+  "moneda1": "lingotes",
+  "precio2": 2500,
+  "precio1": 1300,
+  "inmediato1": {
+   "boosters": 150,
+   "lingotes": 200,
+   "creditos": 400,
+   "puntos": 50
+  },
+  "moneda2": "lingotes"
+ },
+ "traducciones": [
+  {
+   "es": "Gracias jugadores",
+   "auto": true,
+   "en": "Thank you, players",
+   "zh": "感谢各位玩家",
+   "ja": "プレイヤーの皆様、ありがとうございます",
+   "ko": "플레이어 여러분, 감사합니다."
+  },
+  {
+   "es": "Gracias por jugar.",
+   "auto": true,
+   "en": "Thank you for playing.",
+   "zh": "感谢参与游戏！",
+   "ja": "遊んでくれてありがとう！",
+   "ko": "플레이해 주셔서 감사합니다."
+  },
+  {
+   "es": "Lote de fundador",
+   "auto": true,
+   "en": "Founder's Pack",
+   "zh": "创始礼包",
+   "ja": "創設者パック",
+   "ko": "창립자 패키지"
   }
  ]
 };
@@ -690,17 +742,18 @@ const ponIcono = pack => { const u = icono(pack); if (!u || typeof document === 
 // MODOS ESPECIALES (uno por semana) y EVENTOS DE TEMPORADA de fábrica. Se cambian en el editor > Eventos
 const MODOS = [['draft', 'Draft'], ['colina', 'Rey de la colina'], ['cafe', 'Café de apuestas'], ['prehechos', 'Mazos prehechos'], ['rapido', 'Partida rápida']];
 const EVENTOS = [
-  { id: 'navidad', n: { es: 'Navidad', en: 'Christmas', zh: '圣诞节', ja: 'クリスマス', ko: '크리스마스' }, desde: '12-01', hasta: '01-06', modos: ['prehechos', 'rapido', 'colina'], col: ['#c81c30', '#1f8a4c'], skin: 'navidad', bordes: ['navidad', 'nevada'] },
+  { id: 'navidad', n: { es: 'Navidad', en: 'Christmas', zh: '圣诞节', ja: 'クリスマス', ko: '크리스마스' }, desde: '12-01', hasta: '01-06', pSkin: 800, modos: ['prehechos', 'rapido', 'colina'], col: ['#c81c30', '#1f8a4c'], skin: 'navidad', bordes: ['navidad', 'nevada'] },
   { id: 'lunar', n: { es: 'Año Nuevo Lunar', en: 'Lunar New Year', zh: '春节', ja: '旧正月', ko: '설날' }, desde: '01-20', hasta: '02-20', modos: ['colina', 'cafe', 'draft'], col: ['#c81c24', '#d89a1c'], skin: 'lunar', bordes: ['farolillo'] },
   { id: 'verano', n: { es: 'Verano', en: 'Summer', zh: '夏日', ja: '夏', ko: '여름' }, desde: '07-01', hasta: '08-31', modos: ['rapido', 'prehechos', 'draft'], col: ['#1fa8c8', '#e0a01c'], skin: 'verano', bordes: ['tropical'] },
   { id: 'halloween', n: { es: 'Halloween', en: 'Halloween', zh: '万圣节', ja: 'ハロウィン', ko: '핼러윈' }, desde: '10-18', hasta: '11-02', modos: ['cafe', 'draft', 'colina'], col: ['#e0601a', '#5a2a9a'], skin: 'halloween', bordes: ['calabaza'] }];
 const ICONOS = [
   { k: 'creditos', n: 'Créditos', t: 'ico', c: 'coin' }, { k: 'boosters', n: 'Boosters', t: 'ico', c: 'boost' }, { k: 'lingotes', n: 'Lingotes', t: 'ico', c: 'bar' }, { k: 'puntos', n: 'Puntos de personaje', t: 'ico', c: 'pp' }, { k: 'xp', n: 'Puntos de pase', t: 'ico', c: 'xp' }, { k: 'cofre', n: 'Cofre', t: 'cofre' }, { k: 'nivelColeccion', n: 'Nivel de colección (el número va encima, en la parte de abajo)', t: 'cl' },
-  { k: 'tienda', n: 'Menú · Tienda', t: 'nav', tab: 'shop', g: '◈' }, { k: 'coleccion', n: 'Menú · Colección', t: 'nav', tab: 'collection', g: '❖' }, { k: 'jugar', n: 'Menú · Jugar', t: 'nav', tab: 'play', g: '▶' }, { k: 'pase', n: 'Menú · Pase', t: 'nav', tab: 'pass', g: '★' }, { k: 'misiones', n: 'Menú · Misiones', t: 'nav', tab: 'missions', g: '✔' },
+  { k: 'tienda', n: 'Menú · Tienda', t: 'nav', tab: 'shop', g: '◈' }, { k: 'coleccion', n: 'Menú · Colección', t: 'nav', tab: 'collection', g: '❖' }, { k: 'jugar', n: 'Menú · Jugar', t: 'nav', tab: 'play', g: '▶' }, { k: 'modos', n: 'Menú · Modos', t: 'nav', tab: 'modes', g: '⚑' }, { k: 'pase', n: 'Menú · Pase', t: 'nav', tab: 'pass', g: '★' }, { k: 'misiones', n: 'Menú · Misiones', t: 'nav', tab: 'missions', g: '✔' },
   { k: 'buzon', n: 'Botón · Buzón', t: 'btn', s: '#mailBtn', g: '✉' }, { k: 'sonido', n: 'Botón · Sonido (en partida)', t: 'btn', s: '#gMute', g: '♪' }, { k: 'ajustes', n: 'Botón · Ajustes', t: 'btn', s: '#setBtn', g: '⚙' },
   { k: 'conquista', n: 'Puntos de conquista', t: 'ico', c: 'cqp' }, { k: 'energia', n: 'Energía (en partida; el número va encima)', t: 'css', s: '.energy', def: 'img/energia.svg' }, { k: 'omen', n: 'Cubos de OMEN (en partida y al recibir los cubos al final; el número va encima)', t: 'css', s: '.snap', x: '.ov-cube', def: 'img/omen.svg' },
-  ...['Bronce', 'Plata', 'Oro', 'Diamante', 'Leyenda', 'Omega', 'Infinito'].map((n, i) => ({ k: 'rango' + i, n: 'Rango · ' + n, t: 'img' })),
-  ...['Gratuita', 'Plata', 'Oro', 'Diamante'].map((n, i) => ({ k: 'entrada' + i, n: 'Entrada de conquista · ' + n, t: 'img' }))];
+  ...[['Bronce', '0'], ['Plata', '1'], ['Oro', '2'], ['Esmeralda', 'E'], ['Diamante', '3'], ['Leyenda', '4'], ['Omega', '5'], ['Infinito', '6']].map(r => ({ k: 'rango' + r[1], n: 'Rango · ' + r[0], t: 'img' })),
+  ...['Gratuita', 'Plata', 'Oro', 'Diamante'].map((n, i) => ({ k: 'entrada' + i, n: 'Entrada de conquista · ' + n, t: 'img' })),
+  ...MODOS.map(m => ({ k: 'modo_' + m[0], n: 'Emblema del modo · ' + m[1], t: 'img' })), { k: 'modo_conq', n: 'Emblema del modo · Conquista', t: 'img' }];
 const url = v => String(v || '').replace(/["\\\n\r]/g, '');
 // estilo para pintar un icono de moneda o el cofre con una imagen propia
 const icoStyle = v => `background:url("${url(v)}") center/contain no-repeat;clip-path:none;border:0;border-radius:0;box-shadow:none`;
@@ -1488,7 +1541,7 @@ function badge(kind, x, y, n, ink) { const ch = kind === 'up' || kind === 'down'
 
 /* ---------- variantes (skins): mismo personaje con otro vestuario, paleta y escena ---------- */
 const SKINS = ['base', 'gala', 'sombra', 'neon', 'verano']; packExtras(SKINS);
-const EVSKINS = ['navidad', 'halloween', 'lunar']; EVSKINS.forEach(v => { if (!SKINS.includes(v)) SKINS.push(v); }); // skins de temporada: solo se consiguen en la tienda de su evento
+const EVSKINS = ['navidad', 'halloween', 'lunar', 'infinito']; EVSKINS.forEach(v => { if (!SKINS.includes(v)) SKINS.push(v); }); // skins de temporada: solo se consiguen en la tienda de su evento
 const pk = (a, h, sh) => a[(h >>> sh) % a.length];
 // fondo de variante: misma familia de escena, pero con paleta, astro y detalles propios de cada carta
 function skinBg(id, v, scene) { const h = hash(id + v + 'bg');
@@ -1516,9 +1569,11 @@ function applyVariant(card, v) { // cada carta combina a su manera el tema de la
   if (v === 'halloween') { const C = pk([['#1c1228', '#ff8a2a', '#8a4fd0'], ['#2a0c3a', '#b06af0', '#ff8a2a'], ['#141414', '#ff6a1a', '#7ed66a']], h, 3);
     Object.assign(L, { outfit: 'shadow', c1: C[0], c2: C[1], c3: C[2], head: L.animal ? 'wizard' : 'witch', eye: pk(['#ff8a2a', '#b06af0', '#7ed66a'], h, 5), mouth: pk(['smirk', 'grin', 'smirk'], h, 9), blush: false, ahoge: false, hair: dark(L.hair, .25) }); bg = skinBg(card.id, 'sombra', 'ruinas'); }
   if (v === 'lunar') { Object.assign(L, { outfit: 'gala', c1: pk(['#c81c24', '#a8141c', '#d8322a'], h, 3), c2: '#ffe27a', c3: '#ffd24a', head: fem ? pk(['flower', 'tiara', 'bow'], h, 7) : pk(['crown', null, 'clip'], h, 7), back: fem ? 'buns' : L.back, prop: null, armR: pk(['chest', 'wave'], h, 9), armL: 'down', mouth: pk(['smile', 'grin'], h, 11), brows: 'soft', ahoge: false }); bg = skinBg(card.id, 'gala', 'salon'); }
+  if (v === 'infinito') { const C = pk([['#3a1c7a', '#ffd56a'], ['#2a1260', '#ffcf4a'], ['#4a2494', '#fff0a8'], ['#241050', '#ffb84a']], h, 3); // gala de amatista y oro bajo un cielo de estrellas
+    Object.assign(L, { outfit: 'gala', c1: C[0], c2: '#f3dcff', c3: C[1], head: fem ? pk(['tiara', 'crown', 'tiara'], h, 7) : 'crown', eye: pk(['#ffd24a', '#c58aff', '#ffcf4a'], h, 5), prop: null, armR: pk(['chest', 'raise', 'wave'], h, 9), armL: 'down', mouth: pk(['smirk', 'smile', 'grin'], h, 11), brows: 'soft', ahoge: false }); bg = { scene: 'observatorio', sky: ['#0a0424', '#3a1280', '#c58aff'], items: 'stars' }; }
   if (L.animal) { // cada animal tiene sus propias variantes: conserva su pelaje y lleva sombrero, cuello, objeto y escena acordes con la especie
     const o = card.look, T = (ASKIN[L.animal] || {})[v]; Object.assign(L, { hair: v === 'sombra' ? dark(o.hair, .32) : o.hair, hair2: v === 'sombra' ? dark(o.hair2 || o.hair, .45) : o.hair2, c2: o.c2, eye: v === 'sombra' ? '#e0364e' : o.eye, brows: v === 'sombra' ? 'angry' : o.brows, blush: o.blush, eyes: o.eyes, mouth: v === 'sombra' ? 'smile' : v === 'verano' ? 'open' : o.mouth, armR: 'down' });
-    L.c3 = { gala: '#c8324e', sombra: '#8a4fd0', neon: '#ff4fd0', verano: '#ffd24a', navidad: '#e0322a', halloween: '#ff8a2a', lunar: '#ffd24a' }[v]; if (v === 'navidad') { L.head = 'santa'; L.neck = 'scarf'; } if (v === 'halloween') { L.head = 'wizard'; L.neck = 'cape'; } if (v === 'lunar') { L.head = 'crown'; L.neck = 'medal'; }
+    L.c3 = { gala: '#c8324e', sombra: '#8a4fd0', neon: '#ff4fd0', verano: '#ffd24a', navidad: '#e0322a', halloween: '#ff8a2a', lunar: '#ffd24a', infinito: '#ffd24a' }[v]; if (v === 'navidad') { L.head = 'santa'; L.neck = 'scarf'; } if (v === 'halloween') { L.head = 'wizard'; L.neck = 'cape'; } if (v === 'lunar' || v === 'infinito') { L.head = 'crown'; L.neck = 'medal'; }
     if (T) { L.head = T[0]; L.neck = T[1]; L.item = T[2] === undefined ? null : T[2]; if (T[2] === 'wave') { L.item = null; L.armR = 'wave'; } if (T[3]) bg = typeof T[3] === 'string' ? (['salon', 'ruinas', 'arcade', 'playa'].includes(T[3]) ? skinBg(card.id, v, T[3]) : { scene: T[3], items: SCI[T[3]] || 'stars' }) : T[3]; if (T[4]) L.c3 = T[4]; } }
   return Object.assign({}, card, { look: L, bg });
 }
@@ -1670,8 +1725,9 @@ function svg(card, opt = {}) {
     + `<path d="M 132,2 L 138,-12 L 144,-2 L 150,-18 L 156,-2 L 162,-12 L 168,2 Z" fill="#ffe27a" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="150" cy="-4" r="2.6" fill="#ff5fa2"/>`;
   if (BD) deco = borderDeco(BD, cn, ink); // un borde especial sustituye a los adornos de rareza
   const neon = fs >= 2 ? `<path d="${WIN}" fill="none" stroke="${f.glow}" stroke-width="7" opacity=".35"/><path d="${WIN}" fill="none" stroke="#fff" stroke-width="1.6" opacity=".9" transform="translate(150,193) scale(.972) translate(-150,-193)"/>` : '';
-  const body = (out || breaks) ? `${bg}${frame}${deco}${winLine}${neon}${chr}${panel}<path d="M 18,300 V 366 H 282 V 286" fill="none" stroke="${ink}" stroke-width="${LW}"/>` : `${bg}${chr}${panel}${frame}${deco}${winLine}`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -40 328 454" class="cardsvg"><defs>${defs}</defs>${body}${BD && BORDERS[BD].img ? `<image href="${BORDERS[BD].img}" x="0" y="0" width="300" height="400" preserveAspectRatio="none"/>` : ''}${fs >= 4 && !BD ? `<path class="fr-run" d="${OUT}" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" pathLength="400" stroke-dasharray="46 154"/>` : ''}${band || plate + pill}${foot}${badges}</svg>`;
+  const decoB = BD ? '' : deco, bdTop = BD ? deco + (BORDERS[BD].img ? `<image href="${BORDERS[BD].img}" x="0" y="0" width="300" height="400" preserveAspectRatio="none"/>` : '') : ''; // un borde especial (sus adornos y, si la tiene, su imagen) va por encima de todo menos de las insignias de coste y poder: así ni el dibujo ni la banda del nombre lo cortan
+  const body = (out || breaks) ? `${bg}${frame}${decoB}${winLine}${neon}${chr}${panel}<path d="M 18,300 V 366 H 282 V 286" fill="none" stroke="${ink}" stroke-width="${LW}"/>` : `${bg}${chr}${panel}${frame}${decoB}${winLine}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -40 328 454" class="cardsvg"><defs>${defs}</defs>${body}${fs >= 4 && !BD ? `<path class="fr-run" d="${OUT}" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" pathLength="400" stroke-dasharray="46 154"/>` : ''}${band || plate + pill}${foot}${bdTop}${badges}</svg>`;
 }
 function probeArt(keys) { // comprueba de 12 en 12 qué imágenes existen. Clave 'ne01' o 'ne01_gala' -> art/ne01/base.png o art/ne01/gala.png (y, por compatibilidad, art/ne01.png o art/ne01_gala.png)
   const R = G.SNAPO_ART_ROOT || '', one = k => new Promise(res => { const j = k.indexOf('_'), id = j < 0 ? k : k.slice(0, j), sk = j < 0 ? 'base' : k.slice(j + 1), urls = [];
@@ -1921,7 +1977,7 @@ const TR = (s, lang) => { s = String(s || '').trim(); const x = lang && lang !==
 // fichas propias del paquete de contenido: cartas que solo existen cuando otra carta las crea
 (Array.isArray(PK.fichas) ? PK.fichas : []).forEach(o => { if (!o || !okId(o.id) || BYID[o.id]) return; const src = BYID[o.aspecto] || TOKEN, nm = String(o.nombre || o.id).trim();
   BYID[o.id] = Object.assign({}, TOKEN, { id: o.id, name: nm, nameEn: nm, ep: { es: String(o.titulo || 'Carta creada').trim(), en: String(o.titulo || '').trim() ? TR(o.titulo) : 'Created card' }, cost: Math.max(0, Math.min(6, Math.round(+o.coste || 0))), power: Math.round(+o.poder || 0), faction: src.faction, look: JSON.parse(JSON.stringify(src.look)), bg: JSON.parse(JSON.stringify(src.bg)) }); });
-// cartas añadidas en js/cartas-nuevas.js (ver COMO-CAMBIAR-NOMBRES-Y-CREAR-CARTAS.txt). Una carta mal escrita se salta y avisa en la consola (F12).
+// cartas añadidas en js/cartas-nuevas.js (ver manuales/COMO-CAMBIAR-NOMBRES-Y-CREAR-CARTAS.docx). Una carta mal escrita se salta y avisa en la consola (F12).
 { const NW = Array.isArray(G.SNAPO_CARTAS_NUEVAS) ? G.SNAPO_CARTAS_NUEVAS : [], FAC = ['nebula', 'sol', 'marea', 'brote', 'brasa', 'escarcha'], BASE = CARDS.filter(c => !c.extra), bad = (o, m) => { WARN.push(((o && o.id) || '?') + ': ' + m); if (typeof console !== 'undefined') console.warn('[cartas-nuevas] ' + ((o && o.id) || '?') + ': ' + m); };
   NW.forEach(o => { if (!o || typeof o !== 'object') return; const id = String(o.id || '');
     if (!/^[a-z][a-z0-9]{1,11}$/.test(id)) return bad(o, 'el id debe ser de 2 a 12 letras minúsculas o números, sin espacios ni guiones (ejemplo: mi01)');
@@ -1936,7 +1992,7 @@ const TR = (s, lang) => { s = String(s || '').trim(); const x = lang && lang !==
     let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const pool = BASE.filter(c => c.faction === faction), src = (o.aspecto && BYID[o.aspecto]) || pool[h % pool.length];
     const c = { id, num: CARDS.length + 1, name, ep: { es: String(o.titulo || '').trim() || 'Carta personalizada', en: String(o.titulo || '').trim() ? TR(o.titulo) : 'Custom card' }, cost, power, ab, n, faction, look: JSON.parse(JSON.stringify(src.look)), bg: JSON.parse(JSON.stringify(src.bg)), custom: true };
     if (text) { c.text = text; if (TR(text) !== text) c.textEn = TR(text); } if (o.sinFichas === true) c.noTok = true; if (hasFn) c.fn = fn; if (o.rival === true) c.rival = true; if (o.ficha && BYID[o.ficha] && BYID[o.ficha].token) c.tok = String(o.ficha); if (o.fx && typeof o.fx === 'object' && o.fx.tipo) c.fxu = [String(o.fx.tipo), String(o.fx.color || '#ffd76a'), String(o.fx.simbolo || '✦').slice(0, 3)]; if (o.inicio === false) c.locked = true; if (o.escena) c.bg = { scene: String(o.escena), items: c.bg.items }; CARDS.push(c); BYID[id] = c; }); }
-// nombres y títulos personalizados: se editan en js/nombres.js (ver COMO-CAMBIAR-NOMBRES-Y-CREAR-CARTAS.txt)
+// nombres y títulos personalizados: se editan en js/nombres.js (ver manuales/COMO-CAMBIAR-NOMBRES-Y-CREAR-CARTAS.docx)
 { const N = G.SNAPO_NOMBRES || {}; Object.keys(N).forEach(id => { const c = BYID[id], o = N[id] || {}; if (!c) return; if (typeof o.nombre === 'string' && o.nombre.trim()) { c.name = o.nombre.trim(); if (c.nameEn) c.nameEn = (o.nombreEn || o.nombre).trim(); } if (typeof o.titulo === 'string' && o.titulo.trim()) { const tt = o.titulo.trim(); c.ep = { es: tt, en: o.tituloEn ? String(o.tituloEn).trim() : tt === c.ep.es ? c.ep.en : TR(tt) }; } }); } // un título que no se ha tocado conserva su traducción; uno nuevo usa la del apartado Traducciones
 // cambios del paquete de contenido sobre cartas que ya existen (equilibrio, nombres, ficha que crean)
 Object.keys(PK.cambios && typeof PK.cambios === 'object' ? PK.cambios : {}).forEach(id => { const c = BYID[id], o = PK.cambios[id]; if (!c || !o || typeof o !== 'object') return; const num = v => v !== '' && v != null && isFinite(+v);
@@ -2367,7 +2423,7 @@ function openCard(i, keep, dir) { const n = shown.length; if (!n) return; cur = 
   side(0, 'l', -1); side(0, 'r', 1);
   const m = kc(c, { skin: curSkin, rarity: 3 }); m.classList.add('main'); if (dir) m.classList.add(dir > 0 ? 'in-r' : 'in-l'); else if (keep) m.classList.add('in-f');
   m.onpointermove = e => { if (e.pointerType === 'touch') return; const r = m.getBoundingClientRect(); m.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 18 + 'deg'); m.style.setProperty('--rx', (.5 - (e.clientY - r.top) / r.height) * 14 + 'deg'); }; m.onpointerleave = () => { m.style.removeProperty('--rx'); m.style.removeProperty('--ry'); }; st.append(m);
-  $('#cN').textContent = (cur + 1) + ' / ' + n; $('#mName').textContent = cnm(c); $('#mEp').textContent = epi(c); $('#mAb').textContent = ability(c);
+  $('#cN').textContent = 'Nº ' + (c.num || cur + 1) + ' / ' + CARDS.length; /* el mismo número que lleva impreso la carta */ $('#mName').textContent = cnm(c); $('#mEp').textContent = epi(c); $('#mAb').textContent = ability(c);
   $('#mStats').innerHTML = `<span>${esc(t('cost'))} <b>${c.cost}</b></span><span>${esc(t('power'))} <b>${c.power}</b></span><span>${esc(t('faction'))} <b>${esc((FACN[LANG] && FACN[LANG][c.faction]) || f[DL()] || f.es || '')}</b></span>`;
   const sk = $('#mSkins'); sk.innerHTML = ''; CARD.SKINS.forEach(v => { const b = el('button', 'chip', esc(t('skins')[v] || CARD.SKNAMES[v] || v)); b.type = 'button'; b.setAttribute('aria-pressed', v === curSkin); b.onclick = () => { curSkin = v; openCard(cur, true, 0); }; sk.append(b); });
   if (dir) { const inf = $('#cInfo'); inf.classList.remove('swap'); void inf.offsetWidth; inf.classList.add('swap'); }
