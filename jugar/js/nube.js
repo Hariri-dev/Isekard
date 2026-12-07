@@ -61,7 +61,7 @@ G.NUBE = { on, user: () => ses ? { uid: ses.uid, email: ses.email } : null,
     async leer(codigo) { const r = await call(`/rest/v1/salas?codigo=eq.${q(codigo)}&select=codigo,oferta,respuesta,estado,creada`); return (r && r[0]) || null; },
     responder(codigo, respuesta) { return call(`/rest/v1/salas?codigo=eq.${q(codigo)}`, { method: 'PATCH', ...min, body: { respuesta, estado: 'lista' } }); },
     // la sala pública más antigua que sigue esperando (creada en los últimos dos minutos y medio y que no sea mía)
-    async buscar() { const r = await call(`/rest/v1/salas?publica=eq.true&estado=eq.esperando&anfitrion=neq.${ses.uid}&creada=gt.${q(new Date(Date.now() - 150000).toISOString())}&select=codigo,creada&order=creada.asc&limit=1`); return (r && r[0]) || null; },
+    async buscar(prefijo) { const r = await call(`/rest/v1/salas?publica=eq.true&estado=eq.esperando&anfitrion=neq.${ses.uid}&creada=gt.${q(new Date(Date.now() - 150000).toISOString())}&codigo=${prefijo ? 'like.' + q(prefijo) + '*' : 'not.like.EV*'}&select=codigo,creada&order=creada.asc&limit=1`); /* prefijo: cola de un modo especial (sus salas empiezan por EV…); sin prefijo, la cola normal, que no ve esas salas */ return (r && r[0]) || null; },
     // me la quedo: solo lo consigue un jugador, porque deja de estar "esperando"
     async tomar(codigo) { const r = await call(`/rest/v1/salas?codigo=eq.${q(codigo)}&estado=eq.esperando`, { method: 'PATCH', prefer: 'return=representation', body: { estado: 'tomada' } }); return (r && r[0]) || null; },
     borrar(codigo) { return call(`/rest/v1/salas?codigo=eq.${q(codigo)}`, { method: 'DELETE', ...min }); } } };

@@ -296,8 +296,9 @@ function startTurn(st) {
   for (let s = 0; s < 2; s++) {
     draw(st, s);
     const oasis = [0, 1, 2].some(l => fxOn(st, l, 'energy') && st.locs[l].revTurn < st.turn) ? 1 : 0; // el turno en que se revela no da energía: el turno 1 siempre es 1
-    st.energy[s] = st.turn + st.bonus[s] + oasis; st.bonus[s] = 0;
+    st.energy[s] = st.turn + st.bonus[s] + oasis + (st.fast || 0); st.bonus[s] = 0; // st.fast: energía extra por turno en el modo de partida rápida
   }
+  if (st.cafe && st.turn >= 5) st.stake = Math.min(8, st.stake * 2); // café de apuestas: la apuesta se dobla sola al terminar los turnos 4 y 5 (y otra vez al acabar la partida)
   while (st.pend > 0) { st.stake = Math.min(8, st.stake * 2); st.pend--; } // un OMEN lanzado el turno anterior dobla los cubos ahora, al pasar de ronda
   recompute(st);
 }
@@ -306,6 +307,7 @@ function startTurn(st) {
    - cada OMEN dobla los cubos, pero solo desde el turno siguiente: quien se retira en el mismo turno pierde lo que valía antes;
    - un OMEN lanzado en el último turno cuenta si la partida se termina.
    Así: sin OMEN 1 (retirada) o 2 (final); con un OMEN 2 o 4; con los dos OMEN 4 u 8. */
+function allIn(st, s) { if (st.over || st.allin) return false; st.allin = true; st.pend = Math.max(st.pend || 0, 3); return true; } // café de apuestas: la apuesta sube al máximo (8 veces) al pasar de turno
 function snap(st, s) { if (st.snapped[s] || st.over) return false; st.snapped[s] = true; st.pend = (st.pend || 0) + 1; return true; }
 function finalStake(st) { return Math.min(8, st.stake * Math.pow(2, (st.pend || 0) + 1)); } // lo que valdrá la partida si se juega hasta el final
 function result(st) {
@@ -358,7 +360,7 @@ function aiWantsRetreat(st, s = 1) {
 }
 
 const canPlayAny = (st, s, c) => [0, 1, 2].some(l => canPlay(st, s, c, l));
-const API = { canPlayAny, newGame, draw, canPlay, play, unplay, costOf, revealCard, revealOrder, endOfTurn, startTurn, recompute, locPower, totalPower, locWinner, standing, result, aiPlan, snap, finalStake, aiWantsSnap, aiWantsRetreat, cap, locked, findCard, D, L, allCards };
+const API = { canPlayAny, newGame, draw, canPlay, play, unplay, costOf, revealCard, revealOrder, endOfTurn, startTurn, recompute, locPower, totalPower, locWinner, standing, result, aiPlan, snap, allIn, finalStake, aiWantsSnap, aiWantsRetreat, cap, locked, findCard, D, L, allCards };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else G.ENG = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 

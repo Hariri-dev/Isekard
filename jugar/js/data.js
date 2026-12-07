@@ -526,7 +526,7 @@ const LOCATIONS = [
 { const FX = new Set(LOCATIONS.map(l => l.fx)); (Array.isArray(PK.zonas) ? PK.zonas : []).forEach(o => { if (!o || !okId(o.id)) return; let L = LOCATIONS.find(l => l.id === o.id);
     if (o.activa === false) { if (L && LOCATIONS.length > 3) LOCATIONS.splice(LOCATIONS.indexOf(L), 1); return; }
     if (!L) { const src = LOCATIONS.find(l => l.id === o.como) || LOCATIONS[0]; L = Object.assign({}, src, { id: o.id, fx: 'none', n: 0, es: o.id, en: o.id, tes: 'Sin efecto.', ten: 'No effect.' }); LOCATIONS.push(L); }
-    if (o.nombre && String(o.nombre).trim() && String(o.nombre).trim() !== L.es) { L.es = String(o.nombre).trim(); L.en = TR(L.es); } if (o.efecto && FX.has(o.efecto)) L.fx = o.efecto; if (o.valor !== '' && o.valor != null && isFinite(+o.valor)) L.n = Math.round(+o.valor); if (o.texto && String(o.texto).trim() && String(o.texto).trim() !== L.tes) { L.tes = String(o.texto).trim(); L.ten = TR(L.tes); } }); }
+    if (o.nombre && String(o.nombre).trim() && String(o.nombre).trim() !== L.es) { L.es = String(o.nombre).trim(); L.en = TR(L.es); } if (o.efecto && FX.has(o.efecto)) L.fx = o.efecto; if (o.valor !== '' && o.valor != null && isFinite(+o.valor)) L.n = Math.round(+o.valor); if (o.texto && String(o.texto).trim() && String(o.texto).trim() !== L.tes) { L.tes = String(o.texto).trim(); L.ten = TR(L.tes); } if (typeof o.img === 'string' && o.img.trim() && !/["<>\\]/.test(o.img)) L.img = o.img.trim(); /* dibujo propio de la zona */ }); }
 const LOCBYID = {}; LOCATIONS.forEach(l => LOCBYID[l.id] = l);
 // ───── chino, japonés y coreano: habilidades, títulos, zonas y nombres ─────
 const AB = {}, LOC = {};
