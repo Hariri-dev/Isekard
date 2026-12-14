@@ -39,7 +39,7 @@
 <div id="app">
   <header id="hud">
     <div class="hud-l"><div class="avatar" id="avatar"></div><div class="who"><b id="playerName"></b><small id="hudRank"></small></div><button class="cl" id="clBadge" title="Nivel de colección"><small>✦</small><b id="clNum">0</b></button></div>
-    <div class="hud-m"><div class="res"><i class="ico coin"></i><b id="goldNum">0</b><small data-t="credits"></small></div><div class="res"><i class="ico boost"></i><b id="boostNum">0</b><small data-t="boosters"></small></div><div class="res"><i class="ico bar"></i><b id="barNum">0</b><small data-t="bars"></small></div><div class="res"><i class="ico pp"></i><b id="ppNum">0</b><small data-t="ppS"></small></div></div>
+    <div class="hud-m"><div class="res"><i class="ico coin"></i><b id="goldNum">0</b><small data-t="credits"></small></div><div class="res"><i class="ico bar"></i><b id="barNum">0</b><small data-t="bars"></small></div><div class="res"><i class="ico pp"></i><b id="ppNum">0</b><small data-t="ppS"></small></div></div>
     <div class="hud-r"><button class="round" id="mailBtn" title="Buzón">✉<i class="dot" id="mailDot"></i></button><button class="round" id="setBtn">⚙</button></div>
   </header>
   <main id="tabs">
@@ -73,7 +73,7 @@
     <section class="tab" id="tab-collection">
       <div class="col-home" id="colHome"><h2 class="tt left" data-t="decksT"></h2><div class="deck-tiles" id="deckTiles"></div></div>
       <div class="deck-editor" id="colDeck">
-        <div class="de-head"><button class="btn sm" id="edHome"></button><button class="backbtn" id="edBack"></button><input id="deckNameInput" maxlength="22"><small id="edCount"></small><button class="btn sm purple" id="edAuto" data-t="autoFill"></button><button class="btn sm red" id="edDel" data-t="delete"></button></div>
+        <div class="de-head"><button class="btn sm" id="edHome"></button><button class="backbtn" id="edBack"></button><button class="backbtn coverbtn" id="edCover"></button><input id="deckNameInput" maxlength="22"><small id="edCount"></small><button class="btn sm purple" id="edAuto" data-t="autoFill"></button><button class="btn sm red" id="edDel" data-t="delete"></button></div>
         <div class="de-slots" id="edSlots"></div></div>
       <div class="col-cards" id="colCards"><h2 class="tt left" id="cardsT"></h2><div class="filters" id="filters"></div><div class="grid" id="grid"></div></div>
     </section>
@@ -103,7 +103,8 @@
 <div class="modal" id="mRules"><div class="mbox rules" id="rulesBox"></div></div>
 <div id="toast"></div>
 <script src="js/cartas-nuevas.js"></script><script src="js/contenido.js"></script><script src="js/contenido-carga.js"></script><script src="js/nube.js"></script>
-<script src="js/base.js"></script><script src="js/chibi.js"></script><script src="js/card.js"></script><script src="js/nombres.js"></script><script src="js/data.js"></script><script src="js/engine.js"></script><script src="js/audio.js"></script><script src="js/efx.js"></script><script src="js/app.js"></script>
+<script src="js/base.js"></script><script src="js/chibi.js"></script><script src="js/card.js"></script><script src="js/nombres.js"></script><script src="js/data.js"></script><script src="js/engine.js"></script><script src="js/audio.js"></script><script src="js/efx.js"></script><script src="js/cardvfx.js"></script>
+<script src="js/app.js"></script>
 <script>/* instalable en el móvil: solo cuando el juego está publicado en internet (https) */ if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });</script>
 </body>
 </html>

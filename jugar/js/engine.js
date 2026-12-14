@@ -18,7 +18,7 @@ function mkCard(st, id, owner) { return { uid: ++st.uidc, id, owner, loc: -1, bu
 
 function newGame(deck0, deck1, seed) {
   const st = { seed: seed || (Math.random() * 2 ** 31) | 0, uidc: 0, turn: 0, maxTurn: 6, energy: [0, 0], bonus: [0, 0],
-    hands: [[], []], decks: [[], []], board: [[[], []], [[], []], [[], []]], played: [], log: [], stake: 1, pend: 0, snapped: [false, false], over: false, retreat: -1 };
+    hands: [[], []], decks: [[], []], board: [[[], []], [[], []], [[], []]], played: [], log: [], destroyedPow: 0, discarded: [[], []], revc: 0, stake: 1, pend: 0, snapped: [false, false], over: false, retreat: -1 };
   const locs = shuffle(st, LOCATIONS.slice()).slice(0, 3);
   st.locs = locs.map(l => ({ id: l.id, revealed: false }));
   [deck0, deck1].forEach((d, s) => { st.decks[s] = shuffle(st, d.map(id => mkCard(st, id, s))); for (let i = 0; i < 3; i++) draw(st, s); });
@@ -31,7 +31,7 @@ function cap(st, l) { if (fxOn(st, l, 'cap2')) return 2; if (fxOn(st, l, 'cap3')
 function costOf(st, c, l) { let k = D(c).cost + c.costMod; if (l != null && l >= 0 && fxOn(st, l, 'cheap')) k -= 1; return Math.max(0, k); }
 function allCards(st) { const r = []; st.board.forEach(lo => lo.forEach(side => side.forEach(c => r.push(c)))); return r; }
 function locked(st, s, l) {
-  if (st.locs[l].sealed || (fxOn(st, l, 'late_lock') && st.turn > 4)) return true;
+  if (st.locs[l].sealed || fxOn(st, l, 'no_play') || (fxOn(st, l, 'late_lock') && st.turn > 4)) return true;
   return st.board[l][1 - s].some(c => c.revealed && D(c).ab === 'o_lock');
 }
 function canPlay(st, s, c, l) {
@@ -54,15 +54,21 @@ function unplay(st, s, uid) { // deshacer una carta no revelada
     if (i >= 0) { const c = a.splice(i, 1)[0]; st.energy[s] += c.paid || 0; c.loc = -1; st.hands[s].push(c); st.played = st.played.filter(p => p.uid !== uid); return true; } }
   return false;
 }
+// Acróbata del Viento: una vez por partida su dueño la mueve a otra ubicación y gana +n
+function canMoveCard(st, s, c, k) { return !!(c && !st.over && c.owner === s && c.revealed && c.loc >= 0 && !c.moved && D(c).ab === 'm_acrobat' && k >= 0 && k < 3 && k !== c.loc && st.board[k][s].length < cap(st, k)); }
+function moveCard(st, s, uid, k) { const c = findCard(st, uid); if (!canMoveCard(st, s, c, k)) return false; const a = st.board[c.loc][s]; a.splice(a.indexOf(c), 1); c.loc = k; c.moved = true; c.buff += D(c).n; st.board[k][s].push(c); log(st, { k: 'move', id: c.id }); log(st, { k: 'acro', uid: c.uid, l: k }); recompute(st); return true; }
 function findCard(st, uid) { for (const c of allCards(st)) if (c.uid === uid) return c; return null; }
 
 /* ---------- Recalcular poder (efectos continuos) ---------- */
 function recompute(st) {
   const cards = allCards(st);
   for (const c of cards) c.pow = c.revealed ? c.base + c.buff : 0;
+  // Supresor Arcano: anula los efectos Continuos del rival en su ubicación
+  const sup = [0, 1, 2].map(l => [0, 1].map(s => st.board[l][1 - s].some(x => x.revealed && D(x).ab === 'o_suppress')));
   for (let l = 0; l < 3; l++) for (let s = 0; s < 2; s++) for (const c of st.board[l][s]) {
     if (!c.revealed) continue;
     const d = D(c), n = d.n, mine = st.board[l][s].filter(x => x.revealed), foe = st.board[l][1 - s].filter(x => x.revealed);
+    if (sup[l][s] && (d.ab.startsWith('o_') || (d.fn && d.fn.continuo))) continue;
     if (d.fn) userFn(st, c, 'continuo');
     switch (d.ab) {
       case 'o_here': mine.forEach(x => { if (x !== c) x.pow += n; }); break;
@@ -96,6 +102,7 @@ function recompute(st) {
       case 'o_enemy_costly': foe.forEach(x => { if (D(x).cost >= 4) x.pow -= n; }); break;
       case 'o_hand_small': if (st.hands[s].length <= 2) c.pow += n; break;
       case 'o_costly': cards.forEach(x => { if (x.owner === s && x.revealed && D(x).cost >= 5) x.pow += n; }); break;
+      case 'o_destroyed_sum': c.pow += st.destroyedPow || 0; break; // Coloso Devorador
     }
   }
   for (let l = 0; l < 3; l++) {
@@ -111,8 +118,11 @@ function recompute(st) {
       if (lo.fx === 'nerf_low' && c.base <= 3) c.pow -= lo.n;
     }
   }
+  // Titán de Piedra: +n por cada ubicación que su dueño va ganando (se mira al final, con el resto ya calculado)
+  const tit = cards.filter(c => c.revealed && D(c).ab === 'o_per_winning' && !sup[c.loc][c.owner]);
+  if (tit.length) { const won = [0, 1].map(s => [0, 1, 2].filter(l => locWinner(st, l) === s).length); tit.forEach(c => c.pow += D(c).n * won[c.owner]); }
 }
-function locPower(st, l, s) { return st.board[l][s].reduce((a, c) => a + (c.revealed ? c.pow : 0), 0); }
+function locPower(st, l, s) { const p = st.board[l][s].reduce((a, c) => a + (c.revealed ? c.pow : 0), 0); return fxOn(st, l, 'double') ? p * 2 : p; } // Nexo Cósmico: el total de cada lado se duplica
 function totalPower(st, s) { let t = 0; for (let l = 0; l < 3; l++) t += locPower(st, l, s); return t; }
 function locWinner(st, l) { // -1 empate
   const a = locPower(st, l, 0), b = locPower(st, l, 1);
@@ -134,7 +144,18 @@ function summon(st, s, l, n, id) { // id: ficha propia de la carta que invoca; s
   if (st.board[l][s].length >= cap(st, l)) return null;
   const t = mkCard(st, id && BYID[id] && BYID[id].token ? id : 'token', s); t.base = n; t.loc = l; t.revealed = true; t.turn = st.turn; st.board[l][s].push(t); return t;
 }
-function destroy(st, c) { const a = st.board[c.loc][c.owner]; const i = a.indexOf(c); if (i >= 0) a.splice(i, 1); c.destroyed = true; log(st, { k: 'destroy', id: c.id }); }
+function destroy(st, c) { if (!c || c.destroyed || !(c.loc >= 0)) return false;
+  if (fxOn(st, c.loc, 'shield')) { log(st, { k: 'locfx', id: st.locs[c.loc].id, l: c.loc, uid: c.uid }); return false; } // Bastión de Hielo: aquí no se destruye nada
+  const a = st.board[c.loc][c.owner], i = a.indexOf(c), l0 = c.loc; if (i >= 0) a.splice(i, 1); st.destroyedPow = (st.destroyedPow || 0) + Math.max(0, c.pow); c.destroyed = true; log(st, { k: 'destroy', id: c.id });
+  if (D(c).ab === 'd_phoenix' && st.hands[c.owner].length < MAXHAND) { // Fénix Eterno: vuelve a la mano con el doble de poder y 1 menos de coste
+    c.destroyed = false; c.loc = -1; c.revealed = false; c.base = Math.max(1, c.base * 2); c.buff = 0; c.costMod -= 1; st.hands[c.owner].push(c); log(st, { k: 'phoenix', uid: c.uid, l: l0, s: c.owner }); }
+  return true; }
+// quitar una carta del tablero sin destruirla (fusiones)
+function removeCard(st, c) { const a = st.board[c.loc] && st.board[c.loc][c.owner], i = a ? a.indexOf(c) : -1; if (i < 0) return false; a.splice(i, 1); c.loc = -1; c.merged = true; return true; }
+// descartar desde la mano: queda apuntada (Jinete Espectral) y el Impulso Astral se juega solo
+function discard(st, s, x) { const h = st.hands[s], i = h.indexOf(x); if (i < 0) return false; h.splice(i, 1); (st.discarded = st.discarded || [[], []])[s].push(x.id); log(st, { k: 'discard', id: x.id, s, uid: x.uid });
+  if (D(x).ab === 'x_astral') { const k = pick(st, [0, 1, 2].filter(k => st.board[k][s].length < cap(st, k))); if (k != null) { x.loc = k; x.owner = s; x.revealed = true; x.turn = st.turn; x.buff += D(x).n; st.board[k][s].push(x); log(st, { k: 'astral', uid: x.uid, l: k, s }); } }
+  return true; }
 
 // ---------- habilidades escritas por el usuario (js/cartas-nuevas.js) ----------
 // j es lo que recibe cada función: datos de la jugada y acciones seguras. En 'continuo' sumar() no es permanente: se recalcula cada vez.
@@ -156,7 +177,7 @@ function userApi(st, c, mode, fx) {
     cambiarCoste: (x, k) => { if (mode !== 'continuo' && x && isFinite(k)) x.costMod += Math.round(k); },
     mover: (x, k) => { k = Math.round(+k); if (mode === 'continuo' || !x || !(k >= 0 && k < 3) || !(x.loc >= 0) || x.loc === k || x.destroyed) return false; const from = st.board[x.loc][x.owner], i = from.indexOf(x); if (i < 0 || st.board[k][x.owner].length >= cap(st, k)) return false; from.splice(i, 1); x.loc = k; st.board[k][x.owner].push(x); log(st, { k: 'move', id: x.id }); if (fx && x !== c) fx.push(x.uid); return true; },
     devolver: x => { if (mode === 'continuo' || !x || !(x.loc >= 0) || x.destroyed || st.hands[x.owner].length >= MAXHAND) return false; const from = st.board[x.loc][x.owner], i = from.indexOf(x); if (i < 0) return false; from.splice(i, 1); x.loc = -1; x.revealed = false; st.hands[x.owner].push(x); log(st, { k: 'move', id: x.id }); return true; },
-    descartar: x => { if (mode === 'continuo' || !x) return false; for (const h of st.hands) { const i = h.indexOf(x); if (i >= 0) { h.splice(i, 1); return true; } } return false; },
+    descartar: x => { if (mode === 'continuo' || !x) return false; for (let k = 0; k < 2; k++) if (st.hands[k].includes(x)) return discard(st, k, x); return false; },
     bloquear: k => { k = k == null ? l : Math.round(+k); if (mode !== 'continuo' && k >= 0 && k < 3) st.locs[k].sealed = true; },
     huecosEn: (k, w) => (k >= 0 && k < 3 ? cap(st, k) - st.board[k][side(w)].length : 0), otrasUbicaciones: () => [0, 1, 2].filter(k => k !== c.loc) };
 }
@@ -171,6 +192,20 @@ function revealCard(st, uid) {
   const foe = () => st.board[l][1 - s].filter(x => x.revealed);
   const myAll = () => allCards(st).filter(x => x.owner === s && x.revealed && x !== c);
   if (st.nextBuff && st.nextBuff[s] && d.ab !== 'r_buff_next') { c.buff += st.nextBuff[s]; st.nextBuff[s] = 0; } // bonus guardado por una carta anterior ('la siguiente carta que reveles')
+  c.revN = st.revc = (st.revc || 0) + 1;
+  runReveal(st, c, fx);
+  // ubicaciones de la expansión que actúan al revelar aquí
+  if (c.loc === l && fxOn(st, l, 'clone_hand') && st.hands[s].length < MAXHAND) { st.hands[s].push(mkCard(st, c.id, s)); log(st, { k: 'locfx', id: st.locs[l].id, l, uid: c.uid }); } // Laboratorio de Clonación
+  if (c.loc === l && fxOn(st, l, 'fuse')) { let g = 0; const o = st.board[l][s].filter(x => x.revealed && x !== c); o.forEach(x => { g += x.pow; removeCard(st, x); }); if (o.length) { c.buff += g; log(st, { k: 'locfx', id: st.locs[l].id, l, uid: c.uid }); } } // Cámara de Fusión
+  recompute(st);
+  return { card: c, fx };
+}
+// efecto "Al revelar" de una carta (separado para que el Cronomante pueda repetirlo)
+function runReveal(st, c, fx) {
+  const s = c.owner, l = c.loc, d = D(c), n = d.n; if (!(l >= 0)) return;
+  const mine = () => st.board[l][s].filter(x => x.revealed && x !== c);
+  const foe = () => st.board[l][1 - s].filter(x => x.revealed);
+  const myAll = () => allCards(st).filter(x => x.owner === s && x.revealed && x !== c);
   if (d.fn) userFn(st, c, 'alRevelar', fx);
   switch (d.ab) {
     case 'r_buff_here': mine().forEach(x => { x.buff += n; fx.push(x.uid); }); break;
@@ -186,14 +221,14 @@ function revealCard(st, uid) {
     case 'r_summon': for (let k = 0; k < 3; k++) if (k !== l) { const t = d.noTok ? null : summon(st, s, k, n, d.tok); if (t) fx.push(t.uid); } break;
     case 'r_summon_here': { const t = d.noTok ? null : summon(st, s, l, n, d.tok); if (t) fx.push(t.uid); break; }
     case 'r_destroy_weak': { const f = foe(); if (f.length) { const m = Math.min(...f.map(x => x.pow)); destroy(st, f.find(x => x.pow === m)); } break; }
-    case 'r_devour': { let g = 0; mine().forEach(x => { g += Math.max(0, x.pow); destroy(st, x); }); c.buff += g; break; }
+    case 'r_devour': { let g = 0; mine().forEach(x => { const p = Math.max(0, x.pow); if (destroy(st, x)) g += p; }); c.buff += g; break; }
     case 'r_steal': foe().forEach(x => { x.buff -= n; c.buff += n; fx.push(x.uid); }); break;
     case 'r_last_turn': if (st.turn >= st.maxTurn) c.buff += n; break;
     case 'r_if_alone': if (mine().length === 0) c.buff += n; break;
     case 'r_if_outnumbered': if (foe().length > mine().length + 1) c.buff += n; break;
     case 'r_move_enemy': { const x = pick(st, foe()); if (x) { const opts = [0, 1, 2].filter(k => k !== l && st.board[k][x.owner].length < cap(st, k)); const k = pick(st, opts);
       if (k != null) { st.board[l][x.owner].splice(st.board[l][x.owner].indexOf(x), 1); x.loc = k; st.board[k][x.owner].push(x); fx.push(x.uid); log(st, { k: 'move', id: x.id }); } } break; }
-    case 'r_discard_gain': { if (st.hands[s].length) { const x = pick(st, st.hands[s]); st.hands[s].splice(st.hands[s].indexOf(x), 1); c.buff += n; } break; }
+    case 'r_discard_gain': { if (st.hands[s].length) { const x = pick(st, st.hands[s]); discard(st, s, x); c.buff += n; } break; }
     case 'r_echo': if (st.hands[s].length < MAXHAND) st.hands[s].push(mkCard(st, c.id, s)); break;
     case 'r_quake': st.board[l].forEach(side => side.forEach(x => { if (x !== c && x.revealed) { x.buff -= n; fx.push(x.uid); } })); break;
     case 'r_turn_scale': c.buff += n * (st.turn - 1); break;
@@ -231,10 +266,10 @@ function revealCard(st, uid) {
     case 'r_debuff_strong': { const f = foe(); if (f.length) { const x = f.reduce((a, b) => b.pow > a.pow ? b : a); x.buff -= n; fx.push(x.uid); } break; }
     case 'r_debuff_cheap': foe().forEach(x => { if (D(x).cost >= 1 && D(x).cost <= 2) { x.buff -= n; fx.push(x.uid); } }); break;
     case 'r_return': { const m = mine().filter(x => !D(x).token); if (m.length && st.hands[s].length < MAXHAND) { const x = m.reduce((a, b) => b.pow < a.pow ? b : a); st.board[l][s].splice(st.board[l][s].indexOf(x), 1); x.loc = -1; x.revealed = false; x.costMod -= 1; st.hands[s].push(x); log(st, { k: 'move', id: x.id }); } break; }
-    case 'r_destroy_tokens': { let g = 0; mine().filter(x => D(x).token).forEach(x => { g += n; destroy(st, x); }); c.buff += g; break; }
+    case 'r_destroy_tokens': { let g = 0; mine().filter(x => D(x).token).forEach(x => { if (destroy(st, x)) g += n; }); c.buff += g; break; }
     case 'r_tutor_high': case 'r_tutor_low': { const dk = st.decks[s]; if (dk.length && st.hands[s].length < MAXHAND) { const hi = d.ab === 'r_tutor_high', x = dk.reduce((a, b) => (hi ? D(b).cost > D(a).cost : D(b).cost < D(a).cost) ? b : a); dk.splice(dk.indexOf(x), 1); st.hands[s].push(x); } break; }
     case 'r_cost_up_foe': shuffle(st, st.hands[1 - s].slice()).slice(0, n).forEach(x => x.costMod += 1); break;
-    case 'r_discard_foe': { const h = st.hands[1 - s]; if (h.length) { const x = pick(st, h); h.splice(h.indexOf(x), 1); } break; }
+    case 'r_discard_foe': { const h = st.hands[1 - s]; if (h.length) { const x = pick(st, h); discard(st, 1 - s, x); } break; }
     case 'r_per_foe': c.buff += n * foe().length; break;
     case 'r_per_won': c.buff += n * [0, 1, 2].filter(k => locWinner(st, k) === s).length; break;
     case 'r_copy_power': { const o = [...mine(), ...foe()]; if (o.length) c.buff += Math.max(...o.map(x => x.pow)) - c.base; break; }
@@ -248,9 +283,23 @@ function revealCard(st, uid) {
     case 'r_late': if (c.turn >= 5) c.buff += n; break;
     case 'r_early': if (c.turn <= 3) c.buff += n; break;
     case 'r_double_one': { const m = mine(); if (m.length) { const x = m.reduce((a, b) => b.pow > a.pow ? b : a); if (x.pow > 0) { x.buff += x.pow; fx.push(x.uid); } } break; }
+    // ───── expansión ─────
+    case 'r_fireballs': for (let i = 0; i < 2; i++) { const x = pick(st, foe()); if (x) { x.buff -= n; fx.push(x.uid); } } break; // Piromago
+    case 'r_rerun_last': { const m = mine().filter(x => { const e = D(x); return e.ab !== 'r_rerun_last' && (e.ab.startsWith('r_') || (e.fn && e.fn.alRevelar)); }); // Cronomante
+      if (m.length) { const x = m.reduce((a, b) => ((b.revN || 0) > (a.revN || 0) ? b : a)); fx.push(x.uid); runReveal(st, x, fx); recompute(st); } break; }
+    case 'r_shadow_clones': for (let k = 0; k < 3; k++) if (k !== l) { const t = d.noTok ? null : summon(st, s, k, n, d.tok || 'tsombra'); if (t) fx.push(t.uid); } break; // Invocador de Sombras
+    case 'r_reaper': { const m = mine(); if (m.length) { const x = m.reduce((a, b) => b.pow < a.pow ? b : a), p = Math.max(0, x.pow); if (destroy(st, x)) c.buff += p; } break; } // Segador Carmesí
+    case 'r_discard_high': { const h = st.hands[s]; if (h.length) discard(st, s, h.reduce((a, b) => costOf(st, b) > costOf(st, a) ? b : a)); break; } // Espectro del Vacío
+    case 'r_raise_discard': { const id = pick(st, ((st.discarded || [[], []])[s] || []).filter(i => BYID[i])); if (id && st.board[l][s].length < cap(st, l)) { const t = mkCard(st, id, s); t.loc = l; t.revealed = true; t.turn = st.turn; st.board[l][s].push(t); fx.push(t.uid); } break; } // Jinete Espectral
+    case 'r_symbiote': { const m = mine(), pref = m.filter(x => !D(x).token), x = pick(st, pref.length ? pref : m); if (x) { x.buff += c.base + c.buff; fx.push(x.uid); removeCard(st, c); log(st, { k: 'merge', uid: c.uid, to: x.uid }); } break; } // Simbionte Vivo
+    case 'r_plasma_core': { let g = 0; mine().forEach(x => { g += x.pow; fx.push(x.uid); removeCard(st, x); }); c.buff += g; break; } // Núcleo de Plasma
+    case 'r_architect': for (let i = 0; i < n && st.hands[s].length < MAXHAND; i++) { const x = pick(st, CARDS.filter(y => y.cost === 1 && !y.token && y.id !== c.id)); if (x) { const t = mkCard(st, x.id, s); t.costMod = -1; st.hands[s].push(t); } } break; // Arquitecto de Mundos
+    case 'r_pull_enemy': { if (st.board[l][1 - s].length >= cap(st, l)) break; const x = pick(st, allCards(st).filter(y => y.owner !== s && y.revealed && y.loc !== l)); // Vórtice Gravitacional
+      if (x) { const a = st.board[x.loc][x.owner]; a.splice(a.indexOf(x), 1); x.loc = l; st.board[l][x.owner].push(x); fx.push(x.uid); log(st, { k: 'move', id: x.id }); } break; }
+    case 'r_reshape': { const used = new Set(st.locs.map(o => o.id)), nl = pick(st, LOCATIONS.filter(o => !used.has(o.id))); // Entidad Suprema
+      if (nl) { const old = st.locs[l].id; st.locs[l] = { id: nl.id, revealed: true, revTurn: st.turn, sealed: st.locs[l].sealed }; log(st, { k: 'reshape', id: nl.id, from: old, l }); locOnReveal(st, l); }
+      if (st.hands[s].length < MAXHAND) st.hands[s].push(mkCard(st, 'tsupremo', s)); break; }
   }
-  recompute(st);
-  return { card: c, fx };
 }
 function revealOrder(st) {
   const first = standing(st) === -1 ? (rnd(st) < .5 ? 0 : 1) : standing(st);
@@ -273,21 +322,30 @@ function endOfTurn(st) {
     if (d.ab === 'p_drain') { const x = pick(st, st.board[l][1 - s].filter(y => y.revealed)); if (x) x.buff -= d.n; }
     if (d.ab === 'p_bless') { const x = pick(st, st.board[l][s].filter(y => y.revealed && y !== c)); if (x) x.buff += d.n; }
   }
+  for (let l = 0; l < 3; l++) {
+    if (fxOn(st, l, 'champion')) { recompute(st); const all = st.board[l][0].concat(st.board[l][1]).filter(c => c.revealed); if (all.length) { const m = Math.max(...all.map(c => c.pow)), x = pick(st, all.filter(c => c.pow === m)); x.buff += L(st, l).n || 2; log(st, { k: 'locfx', id: st.locs[l].id, l, uid: x.uid }); } } // Arena de los Campeones
+    if (fxOn(st, l, 'erupt') && st.turn === 4) { recompute(st); const all = st.board[l][0].concat(st.board[l][1]).filter(c => c.revealed); if (all.length) { const m = Math.min(...all.map(c => c.pow)), x = pick(st, all.filter(c => c.pow === m)); log(st, { k: 'locfx', id: st.locs[l].id, l, uid: x.uid }); destroy(st, x); } } // Cráter Volcánico
+  }
   for (let l = 0; l < 3; l++) if (fxOn(st, l, 'grow_all')) { let hit = 0; st.board[l].forEach(side => side.forEach(c => { if (c.revealed) { c.buff += 1; hit++; } })); if (hit) log(st, { k: 'locfx', id: st.locs[l].id, l }); }
   st.played = [];
   recompute(st);
 }
 function revealLocation(st, l) {
   if (l < 0 || l > 2 || st.locs[l].revealed) return;
-  st.locs[l].revealed = true; st.locs[l].revTurn = st.turn; const lo = L(st, l);
-  if (lo.fx === 'turn7') st.maxTurn = 7;
+  st.locs[l].revealed = true; st.locs[l].revTurn = st.turn; locOnReveal(st, l);
+  log(st, { k: 'loc', id: L(st, l).id });
+  recompute(st);
+}
+function locOnReveal(st, l) { const lo = L(st, l);
+  if (lo.fx === 'turn7') st.maxTurn = Math.max(st.maxTurn, 7);
   for (let s = 0; s < 2; s++) while (st.board[l][s].length > cap(st, l)) {
     const c = st.board[l][s].pop(), opts = [0, 1, 2].filter(k => k !== l && st.board[k][s].length < cap(st, k)), k = pick(st, opts);
     if (k != null) { c.loc = k; st.board[k][s].push(c); log(st, { k: 'move', id: c.id }); }
     else { c.loc = -1; c.revealed = false; st.hands[s].push(c); st.played = st.played.filter(p => p.uid !== c.uid); }
   }
   if (lo.fx === 'tokens') { summon(st, 0, l, lo.n); summon(st, 1, l, lo.n); log(st, { k: 'locfx', id: lo.id, l }); }
-  log(st, { k: 'loc', id: lo.id });
+  if (lo.fx === 'forest') { summon(st, 0, l, lo.n || 1, 'tespiritu'); summon(st, 1, l, lo.n || 1, 'tespiritu'); log(st, { k: 'locfx', id: lo.id, l }); } // Bosque Ancestral
+  if (lo.fx === 'void') { for (let s = 0; s < 2; s++) { const x = pick(st, st.hands[s]); if (x) discard(st, s, x); } log(st, { k: 'locfx', id: lo.id, l }); } // Abismo del Vacío
   recompute(st);
 }
 function startTurn(st) {
@@ -298,6 +356,7 @@ function startTurn(st) {
     const oasis = [0, 1, 2].some(l => fxOn(st, l, 'energy') && st.locs[l].revTurn < st.turn) ? 1 : 0; // el turno en que se revela no da energía: el turno 1 siempre es 1
     st.energy[s] = st.turn + st.bonus[s] + oasis + (st.fast || 0); st.bonus[s] = 0; // st.fast: energía extra por turno en el modo de partida rápida
   }
+  if (st.turn === 3 && [0, 1, 2].some(l => fxOn(st, l, 'swap3'))) { const h = st.hands[0]; st.hands[0] = st.hands[1]; st.hands[1] = h; st.hands.forEach((a, s) => a.forEach(x => x.owner = s)); const l = [0, 1, 2].find(k => fxOn(st, k, 'swap3')); log(st, { k: 'locfx', id: st.locs[l].id, l }); } // Grieta Dimensional
   if (st.cafe && st.turn >= 5) st.stake = Math.min(8, st.stake * 2); // café de apuestas: la apuesta se dobla sola al terminar los turnos 4 y 5 (y otra vez al acabar la partida)
   while (st.pend > 0) { st.stake = Math.min(8, st.stake * 2); st.pend--; } // un OMEN lanzado el turno anterior dobla los cubos ahora, al pasar de ronda
   recompute(st);
@@ -348,6 +407,10 @@ function aiPlan(st, s = 1, noise = 1.2) {
     if (!best || bestV < 0.2) break;
     play(st, s, best.c.uid, best.l);
   }
+  // Acróbata del Viento de la IA: se mueve (una vez) a la ubicación que va perdiendo por menos
+  for (const c of allCards(st)) { if (c.owner !== s || !c.revealed || c.moved || D(c).ab !== 'm_acrobat' || st.turn < 3 || Math.random() > .6) continue;
+    const opts = [0, 1, 2].filter(k => canMoveCard(st, s, c, k)), gap = k => locPower(st, k, 1 - s) - locPower(st, k, s), lose = opts.filter(k => gap(k) >= 0);
+    if (lose.length) moveCard(st, s, c.uid, lose.reduce((a, b) => gap(b) < gap(a) ? b : a)); }
 }
 function aiWantsSnap(st, s = 1) {
   if (st.snapped[s] || st.turn < 3 || st.over) return false;
@@ -360,7 +423,7 @@ function aiWantsRetreat(st, s = 1) {
 }
 
 const canPlayAny = (st, s, c) => [0, 1, 2].some(l => canPlay(st, s, c, l));
-const API = { canPlayAny, newGame, draw, canPlay, play, unplay, costOf, revealCard, revealOrder, endOfTurn, startTurn, recompute, locPower, totalPower, locWinner, standing, result, aiPlan, snap, allIn, finalStake, aiWantsSnap, aiWantsRetreat, cap, locked, findCard, D, L, allCards };
+const API = { canMoveCard, moveCard, canPlayAny, newGame, draw, canPlay, play, unplay, costOf, revealCard, revealOrder, endOfTurn, startTurn, recompute, locPower, totalPower, locWinner, standing, result, aiPlan, snap, allIn, finalStake, aiWantsSnap, aiWantsRetreat, cap, locked, findCard, D, L, allCards };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else G.ENG = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 

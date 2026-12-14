@@ -40,6 +40,13 @@ G.NUBE = { on, user: () => ses ? { uid: ses.uid, email: ses.email } : null,
   marcarReporte(n, estado) { return call('/rest/v1/rpc/marcar_reporte', { method: 'POST', body: { p_n: n, p_estado: estado } }); },
   // el editor publica el contenido para todos los jugadores (solo cuentas administradoras). Responde { ok, version } o { ok: false, motivo: 'permiso' }
   publicar(pack) { return call('/rest/v1/rpc/publicar_contenido', { method: 'POST', body: { p: pack } }); },
+  // el editor sube una imagen (o un sonido o una fuente) al almacén "contenido" del servidor y recibe su enlace público. Solo cuentas administradoras.
+  // El nombre es la huella del archivo: si ya estaba subido, el servidor dice "Duplicate" y se usa el que hay.
+  async subir(nombre, blob, tipo) { if (!(await fresh())) { const e = Error('sin sesión'); e.status = 401; throw e; } const pub = URL0 + '/storage/v1/object/public/contenido/' + nombre;
+    const c = new AbortController(), tm = setTimeout(() => c.abort(), 60000);
+    try { const r = await fetch(URL0 + '/storage/v1/object/contenido/' + nombre, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + ses.access_token, 'Content-Type': tipo, 'cache-control': 'max-age=31536000', 'x-upsert': 'false' }, body: blob, signal: c.signal }), tx = await r.text();
+      if (r.ok || r.status === 409 || /Duplicate|already exists/i.test(tx)) return pub; const e = Error((() => { try { const j = JSON.parse(tx); return j.message || j.error || 'HTTP ' + r.status; } catch (x) { return 'HTTP ' + r.status; } })()); e.status = r.status; throw e; }
+    catch (e) { if (!e.status) e.red = true; throw e; } finally { clearTimeout(tm); } },
   // primer nombre gratis; después cuesta lingotes, que descuenta el servidor. Responde { ok } o { ok: false, motivo: 'repetido' | 'lingotes' | 'formato' }
   nombre(n) { return call('/rest/v1/rpc/cambiar_nombre', { method: 'POST', body: { p_nombre: n } }); },
   async hora() { const t0 = Date.now(), ms = await req('/rest/v1/rpc/ahora', { method: 'POST', body: {} }); return +ms - (t0 + Date.now()) / 2; }, // diferencia entre la hora del servidor y la de este ordenador

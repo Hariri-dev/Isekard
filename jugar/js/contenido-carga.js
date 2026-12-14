@@ -5,7 +5,9 @@
 'use strict';
 const KEY = 'snapo_ota_pack', file = G.SNAPO_CONTENIDO && typeof G.SNAPO_CONTENIDO === 'object' ? G.SNAPO_CONTENIDO : {}, ver = p => +((p && p.version) || 0);
 let ota = null; try { ota = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
-const P = ota && typeof ota === 'object' && ver(ota) > ver(file) ? ota : file, src = P === ota ? 'ota' : 'archivo';
+// la página web descarga el contenido publicado antes de cargar el juego y lo deja en SNAPO_OTA_FRESCO (así enseña siempre lo último, aunque no quepa en el navegador)
+const fresco = G.SNAPO_OTA_FRESCO && typeof G.SNAPO_OTA_FRESCO === 'object' ? G.SNAPO_OTA_FRESCO : null;
+let P = file, src = 'archivo'; if (ota && typeof ota === 'object' && ver(ota) > ver(P)) { P = ota; src = 'ota'; } if (fresco && ver(fresco) > ver(P)) { P = fresco; src = 'ota'; }
 // las habilidades escritas en el editor viajan como texto: aquí se convierten en funciones
 const fn = code => { if (typeof code === 'function') return code; if (typeof code !== 'string' || !code.trim()) return null; try { return new Function('j', code); } catch (e) { console.warn('[contenido] habilidad con error de escritura:', e.message); return null; } };
 // los archivos pesados (música, imágenes, fuentes) pueden vivir junto a contenido.json en el alojamiento: una ruta que empieza por "ota:" se lee desde allí
