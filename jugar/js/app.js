@@ -614,7 +614,7 @@ function cardEl(id, o = {}) {
     if (cur !== c) { cur = c; tip.innerHTML = `<b>${esc(cname(d))}</b><i>${t('cost')} ${d.cost} · ${t('power')} ${d.power} · ${esc(fname(d.faction))}</i>${abHTML(esc(ctext(d))).replace(/<b>/, '<em>').replace('</b>', '</em>')}`; tip.style.display = 'block'; }
     const w = tip.offsetWidth, h = tip.offsetHeight; let x = e.clientX + 16, y = e.clientY + 18; if (x + w > innerWidth - 6) x = e.clientX - w - 12; if (y + h > innerHeight - 6) y = e.clientY - h - 12; tip.style.left = Math.max(6, x) + 'px'; tip.style.top = Math.max(6, y) + 'px'; });
   ['pointerdown', 'scroll', 'wheel', 'keydown'].forEach(k => document.addEventListener(k, hide, true)); document.addEventListener('pointerleave', hide); }
-const backEl = kind => el('div', 'card back', CARD.back(kind || deck().back));
+const backEl = (kind, lite) => el('div', 'card back', CARD.back(kind || deck().back, lite ? { lite: true } : null)); // lite: sin efectos (montón, mesa)
 document.addEventListener('pointermove', e => { const c = e.target.closest && e.target.closest('.card.tiltable'); $$('.card.tiltable .tilt').forEach(tl => { if (!c || tl.parentNode !== c) { ['--rx', '--ry', '--px', '--py'].forEach(k => tl.style.removeProperty(k)); } });
   if (!c) return; const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, tl = c.querySelector('.tilt'); if (tl) { tl.style.setProperty('--ry', ((x - .5) * 24) + 'deg'); tl.style.setProperty('--rx', ((.5 - y) * 24) + 'deg'); tl.style.setProperty('--px', ((x - .5) * 2).toFixed(2)); tl.style.setProperty('--py', ((y - .5) * 2).toFixed(2)); } });
 
@@ -691,7 +691,7 @@ function abilityFx(c, fxU, pre) {
   else if (type === 'bolt') { T.forEach(t => { VFX.bolt(P, t, col); later(160, () => { VFX.ring(t, col, .8, 'boom'); VFX.glyph(t, g, col, 6, 'down'); }); }); if (!T.length) VFX.ring(P, col, 1.3, 'dark'); }
   else if (type === 'quake') { if (colEl) { colEl.classList.add('shake'); later(520, () => colEl.classList.remove('shake')); } VFX.ring(P, col, 2.6); VFX.ring(P, col, 1.8, 'pulse'); T.forEach(t => VFX.glyph(t, g, col, 6, 'down')); }
   else if (type === 'steal') { T.forEach(t => { VFX.fly(t, P, 'orb', col); VFX.glyph(t, '▼', col, 6, 'down'); }); later(560, () => { VFX.ring(P, col, 1.2); VFX.glyph(P, g, col, -P[2] * .5); }); }
-  else if (type === 'draw') { const from = s === 0 ? VFX.ctr($('#pile')) : VFX.ctr($('#oppAvatar')); VFX.fly(from, s === 0 ? handP : P, 'cardb', col, CARD.back(s === 0 ? deck().back : game.aiBack)); VFX.glyph(P, g, col, -P[2] * .5); VFX.ring(from, col, 1.6); }
+  else if (type === 'draw') { const from = s === 0 ? VFX.ctr($('#pile')) : VFX.ctr($('#oppAvatar')); VFX.fly(from, s === 0 ? handP : P, 'cardb', col, CARD.back(s === 0 ? deck().back : game.aiBack, { lite: true })); VFX.glyph(P, g, col, -P[2] * .5); VFX.ring(from, col, 1.6); }
   else if (type === 'energy') { const to = VFX.ctr(s === 0 ? $('#energy') : $('#oppAvatar')); [0, 120, 240].forEach(ms => later(ms, () => VFX.fly([P[0] + (Math.random() - .5) * 30, P[1]], to, 'orb', col))); VFX.glyph(P, g, col, -P[2] * .5); later(650, () => VFX.ring(to, col, 1.2)); }
   else if (type === 'self') { VFX.ring(P, col, 1.9, 'flare'); VFX.glyph(P, g, col, -P[2] * .55, '', 1.3); }
   else if (type === 'summon') { T.forEach(t => { VFX.beam(P, t, col); later(200, () => VFX.ring(t, col, 1.7, 'portal')); }); }
@@ -1194,7 +1194,7 @@ function renderCollection() {
   const d = deck(), edit = colView === 'deck'; $('#colHome').style.display = edit ? 'none' : ''; $('#colDeck').style.display = edit ? '' : 'none';
   if (!edit) { const tl = $('#deckTiles'); tl.innerHTML = '';
     S.decks.forEach((dk, i) => { const tb = el('button', 'dtile' + (i === S.active ? ' on' : '')), cv = dk.cards.includes(dk.cover) ? dk.cover : dk.cards[0], art = el('div', 'art', cv ? CARD.portrait(BYID[cv], edOf(cv, dk).skin) : ''), F = cv ? CARD.FACTIONS[BYID[cv].faction] : null;
-      if (F) tb.style.setProperty('--fc', F.frame); const mb = el('div', 'card back mini-back', CARD.back(dk.back)); art.append(mb); if (i === S.active) art.append(txt('span', 'dt-use', t('dkUse')));
+      if (F) tb.style.setProperty('--fc', F.frame); const mb = el('div', 'card back mini-back', CARD.back(dk.back, { lite: true })); art.append(mb); if (i === S.active) art.append(txt('span', 'dt-use', t('dkUse')));
       const cu = [0, 0, 0, 0, 0, 0]; dk.cards.forEach(id => { const k = Math.max(1, Math.min(6, BYID[id] ? BYID[id].cost : 1)) - 1; cu[k]++; }); const mx = Math.max(1, ...cu), full = dk.cards.length === 12;
       tb.append(art, el('div', 'dt-info', `<b>${esc(dkN(dk.name))}</b><div class="dt-meta"><span class="dt-n${full ? ' ok' : ''}">${dk.cards.length}/12</span><span class="dt-curve" title="${t('dkCurve')}">${cu.map(n => `<i style="height:${Math.round(n / mx * 100)}%"></i>`).join('')}</span></div>`)); tb.onclick = () => { S.active = i; colView = 'deck'; save(); refresh(); }; tl.append(tb); });
     const nb = el('button', 'dtile new', `<span>+</span><b>${t('dkNew')}</b>`); nb.onclick = () => { S.decks.push({ name: `${t('deckName')} ${S.decks.length + 1}`, cards: [], cover: null, back: 'estelar' }); S.active = S.decks.length - 1; colView = 'deck'; save(); refresh(); }; tl.append(nb);
@@ -1369,10 +1369,10 @@ function render(fx) {
   const board = $('#board'); board.innerHTML = ''; const selCard = game.sel ? st.hands[0].find(c => c.uid === game.sel) : null;
   for (let l = 0; l < 3; l++) {
     const col = el('div', 'col'); col.dataset.l = l; const opp = el('div', 'slots opp'), me = el('div', 'slots me');
-    st.board[l][1].forEach(c => { if (c.revealed) { const e = boardCard(c, fx); if (fx && fx.reveal === c.uid) { e.classList.add('flip'); e.append(el('div', 'cback', CARD.back(game.aiBack))); } opp.append(e); } else { const bk = backEl(game.aiBack); bk.dataset.back = c.uid; opp.append(bk); } });
+    st.board[l][1].forEach(c => { if (c.revealed) { const e = boardCard(c, fx); if (fx && fx.reveal === c.uid) { e.classList.add('flip'); e.append(el('div', 'cback', CARD.back(game.aiBack, { lite: true }))); } opp.append(e); } else { const bk = backEl(game.aiBack); bk.dataset.back = c.uid; opp.append(bk); } });
     st.board[l][0].forEach(c => { if (!c.revealed && game.busy && !st.over) { // turno terminado: mis cartas de este turno quedan boca abajo hasta que se revelan
-        const bk = backEl(); bk.dataset.back = c.uid; if (fx && fx.toback) { bk.classList.add('toback'); const f = el('div', 'cface'); f.innerHTML = boardCard(c).innerHTML; bk.append(f); } me.append(bk); return; }
-      const e = boardCard(c, fx); if (fx && fx.reveal === c.uid) { e.classList.add('flip'); e.append(el('div', 'cback', CARD.back(deck().back))); }
+        const bk = backEl(null, true); bk.dataset.back = c.uid; if (fx && fx.toback) { bk.classList.add('toback'); const f = el('div', 'cface'); f.innerHTML = boardCard(c).innerHTML; bk.append(f); } me.append(bk); return; }
+      const e = boardCard(c, fx); if (fx && fx.reveal === c.uid) { e.classList.add('flip'); e.append(el('div', 'cback', CARD.back(deck().back, { lite: true }))); }
       if (!c.revealed) { e.classList.add('staged'); e.addEventListener('pointerdown', ev => stagedDown(ev, c)); e.onclick = ev => { ev.stopPropagation(); if (game.busy || st.over || Date.now() - (game.dragged || 0) < 250) return; const sc = game.sel && st.hands[0].find(x => x.uid === game.sel); if (sc && E.canPlay(st, 0, sc, l)) return doPlay(sc.uid, l); /* con una carta elegida, tocar aquí la juega; no retira la que ya estaba */ E.unplay(st, 0, c.uid); AU.sfx('undo'); render(); }; } me.append(e); });
     const lo = E.L(st, l), rev = st.locs[l].revealed, p1 = E.locPower(st, l, 1), p0 = E.locPower(st, l, 0), w = E.locWinner(st, l);
     const lw = el('div', 'locw' + (w >= 0 ? ' w' + w : '') + (rev && game.just === l + 1 ? ' just' : '')), loc = el('div', 'loc' + (rev ? '' : ' hidden'), (lo.img ? `<img class="loc-img" src="${esc(lo.img)}" alt="">` : CARD.locSvg(lo)) + '<div class="shade"></div>');
@@ -1551,7 +1551,7 @@ function buildBg() { const g = $('#bgart'), R = Math.random; let h = '<div class
   const towers = [120, 430, 760].map(x => [x, x + 1000]).flat().map(x => `<path d="M ${x},60 v -34 q 9,-16 18,0 v 34 Z M ${x + 34},64 v -52 l 10,-18 l 10,18 v 52 Z" fill="#241458"/><rect x="${x + 6}" y="34" width="5" height="8" rx="2.5" fill="#ffe27a"/><rect x="${x + 41}" y="24" width="6" height="9" rx="3" fill="#ffe27a"/>`).join('');
   h += `<svg class="hills" viewBox="0 0 2000 100" preserveAspectRatio="none">${hill('#3a2088', wave(14, 46, 24, 0))}${towers}</svg><svg class="hills h2" viewBox="0 0 2000 100" preserveAspectRatio="none">${hill('#1c1050', wave(12, 44, 20, 2))}</svg><div class="glow"></div>`;
   g.innerHTML = h; const backs = Object.keys(CARD.BACKS);
-  for (let i = 0; i < 9; i++) { const d = el('div', 'fcard', CARD.back(backs[i % backs.length])), big = i % 3 === 0; d.style.cssText = `left:${(4 + i * 11 + R() * 5).toFixed(1)}%;--s:${big ? 70 + R() * 30 : 30 + R() * 26}px;--o:${big ? .5 : .3};--b:${big ? 0 : 1.5}px;--d:${(26 + R() * 26).toFixed(0)}s;--dl:${(-R() * 50).toFixed(0)}s;--r0:${(R() * 60 - 30).toFixed(0)}deg;--r1:${(R() * 240 - 120).toFixed(0)}deg`; g.append(d); } }
+  for (let i = 0; i < 9; i++) { const d = el('div', 'fcard', CARD.back(backs[i % backs.length], { lite: true })), big = i % 3 === 0; d.style.cssText = `left:${(4 + i * 11 + R() * 5).toFixed(1)}%;--s:${big ? 70 + R() * 30 : 30 + R() * 26}px;--o:${big ? .5 : .3};--b:${big ? 0 : 1.5}px;--d:${(26 + R() * 26).toFixed(0)}s;--dl:${(-R() * 50).toFixed(0)}s;--r0:${(R() * 60 - 30).toFixed(0)}deg;--r1:${(R() * 240 - 120).toFixed(0)}deg`; g.append(d); } }
 buildBg(); applyBg();
 
 /* =================== Arranque =================== */
