@@ -1583,3 +1583,100 @@ html.lite .cv-holo, html.lite .cv-spec { display: none; } html.lite .cv-aura { a
 .ev-bg svg { width: 100%; height: 100%; display: block; }
 #evScreen > .ev-bg { z-index: 0; }
 .gm-card.evt .gm-tx { position: relative; text-shadow: 0 2px 6px rgba(4,2,20,.7); }
+
+/* ===== móvil (pantallas estrechas): misiones, pase y búsqueda de rival más compactos para que el texto quepa ===== */
+@media (max-width: 640px) {
+  #tab-missions > h2.tt { font-size: clamp(26px, 8vw, 34px); margin-bottom: 0; }
+  #tab-missions > .sub { font-size: 13px; }
+  #misList { gap: 8px; }
+  #misList .mis { display: grid !important; grid-template-columns: 38px minmax(0, 1fr) auto; grid-template-areas: "ic mi mi" "ic rw bt"; align-items: center; gap: 6px 10px !important; padding: 10px 12px !important; }
+  #misList .mis .mis-ico { grid-area: ic; width: 38px; height: 38px; border-radius: 10px; align-self: center; }
+  #misList .mis .mis-ico svg { width: 22px; height: 22px; }
+  #misList .mis .mi { grid-area: mi; min-width: 0; }
+  #misList .mis .mi b { font-size: 14.5px !important; line-height: 1.2; margin-bottom: 5px !important; white-space: normal; overflow-wrap: break-word; word-break: normal; }
+  #misList .mis .mis-bar { height: 18px; }
+  #misList .mis .rw { grid-area: rw; justify-self: start; order: 0 !important; padding: 4px 9px !important; gap: 6px !important; font-size: 12.5px !important; flex-wrap: wrap; }
+  #misList .mis .rw .ico { width: 18px; height: 18px; }
+  #misList .mis .btn { grid-area: bt; order: 0 !important; min-width: 0 !important; margin: 0 !important; padding: 7px 12px; font-size: 13px; }
+  #misList .mis-sum { padding: 10px 12px; gap: 8px; }
+  #misList .mis-sumt b { font-size: 17px; }
+  #misList .mis-sumt span { font-size: 12px; }
+  /* pase */
+  .bp-hero { padding: 10px 12px !important; gap: 12px !important; }
+  .bp-art { --w: min(86px, 24vw) !important; margin: 4px 0 !important; }
+  .bp-info { gap: 4px; }
+  .bp-info h3 { font-size: clamp(20px, 6.4vw, 26px) !important; }
+  .bp-season { font-size: 11px; }
+  .bp-lv b { font-size: 22px; } .bp-lv small, .bp-lv i { font-size: 12px; }
+  .bp-bar { height: 20px; font-size: 11px; }
+  .bp-meta small { display: none; }
+  .bp-chip { font-size: 11.5px; padding: 3px 8px; }
+  .bp-buy { gap: 6px !important; margin-top: 4px !important; }
+  .bp-get { padding: 5px 10px !important; min-width: 0 !important; }
+  .bp-get b { font-size: 13px !important; } .bp-get small { font-size: 11.5px !important; }
+  .bp-track { padding: 8px 8px 10px !important; }
+  .bp-node { width: 88px !important; gap: 8px !important; padding: 0 4px !important; }
+  .bp-node::before { top: 15px !important; height: 5px !important; }
+  .bp-pin { width: 32px; height: 32px; border-radius: 6px; }
+  .bp-pin b { font-size: 13px; }
+  .bp-tile { min-height: 96px !important; padding: 8px 4px !important; gap: 4px !important; border-radius: 10px; }
+  .bp-node.key .bp-tile { min-height: 110px !important; }
+  .bp-tile b { font-size: 12.5px !important; }
+  .bp-tile small { font-size: 10.5px; }
+  .bp-pic { height: 44px !important; --w: 38px !important; }
+  .bp-node.key .bp-pic { height: 56px !important; --w: 44px !important; }
+  .bp-pic .ico { width: 34px !important; height: 34px !important; }
+  .bp-pic .chest.big { width: 46px !important; height: 40px !important; }
+}
+@media (max-width: 640px) and (orientation: portrait) {
+  #mmScreen .mm-title { font-size: 19px !important; letter-spacing: .04em; top: 0; }
+  #mmScreen.v2 .mm-side { max-width: 92vw !important; gap: 12px !important; }
+  #mmScreen.v2 .mm-side.opp { top: 12vh !important; right: 4vw !important; }
+  #mmScreen.v2 .mm-side.me { bottom: 19vh !important; left: 4vw !important; }
+  #mmScreen .mm-art { --w: 31vw !important; }
+  #mmScreen.v2 .mm-info { max-width: 54vw; min-width: 0; }
+  #mmScreen.v2 .mm-name { font-size: clamp(22px, 7.4vw, 30px) !important; max-width: 54vw !important; white-space: nowrap !important; word-break: keep-all !important; overflow-wrap: normal !important; overflow: hidden; text-overflow: clip; padding-right: 4px; }
+  #mmScreen.v2 .mm-rank { font-size: 13px !important; line-height: 1.3; }
+  #mmScreen.v2 .mm-side.opp .mm-rank { text-transform: none; letter-spacing: 0; white-space: nowrap !important; overflow: hidden; max-width: 54vw; display: block; }
+  #mmScreen .mm-ti { font-size: 15px !important; }
+  #mmScreen.v2 .mm-vs svg { width: clamp(120px, 40vw, 170px) !important; }
+  #mmScreen .mm-clock { font-size: 26px !important; }
+  #mmScreen .mm-foot { padding: 0 14px; }
+  #mmScreen .mm-tip { font-size: 12px !important; }
+  #mmScreen .mm-foot .btn { padding: 9px 16px; font-size: 14px; }
+}
+/* jugar con un amigo: ahora está en Modos */
+#friendBtn { display: none !important; }
+/* calidad baja automática (el juego detecta que los efectos van lentos): sin brillos holográficos ni auras animadas */
+html.vfx-low .cv-holo, html.vfx-low .cv-spec, html.vfx-low .card .holo { display: none !important; }
+html.vfx-low .cv-aura { animation: none !important; filter: none !important; }
+html.vfx-low #game .card.cv-tilt { filter: none; }
+html.vfx-low .loc.cv-zone-rev { animation-duration: .5s; }
+
+/* tienda: lo comprado se queda en su sitio como «Adquirido» hasta que la tienda se renueve */
+.offer.got { opacity: .62; filter: saturate(.7); }
+.offer.got .btn[disabled] { opacity: 1; background: linear-gradient(180deg, #4adf8a, #1f9a5a); color: #fff; }
+#mmScreen .mm-name { text-overflow: clip !important; }
+#game .plate, .g-top .plate { text-overflow: clip !important; }
+#game .plate.wrap2-off { white-space: normal !important; overflow-wrap: anywhere; line-height: 1.05; padding-top: 3px; padding-bottom: 3px; }
+@media (max-width: 640px) { .g-top .plate { text-transform: none !important; letter-spacing: -.2px !important; } .g-top .ptag.opp .plate { padding: 4px 13px 4px 6px !important; clip-path: polygon(0 0, 100% 0, calc(100% - .7em) 100%, 0 100%) !important; } .g-top .ptag.me .plate { padding: 4px 6px 4px 13px !important; clip-path: polygon(.7em 0, 100% 0, 100% 100%, 0 100%) !important; } }
+/* emotes: los nuevos, los de movimiento, los de la tienda y los propios del editor */
+.emo-grid { max-height: min(46vh, 300px); overflow-y: auto; overscroll-behavior: contain; }
+.emo-mv { display: block; width: 100%; height: 100%; }
+.emo-img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.emo-b .emo-mv, .emo-b .emo-img { pointer-events: none; }
+.emo-b.an { box-shadow: inset 0 0 0 1.5px rgba(255, 212, 122, .55); }
+.emo-mv > * { scale: var(--ems, 1); }
+.mv-bote > * { animation: emBote calc(.8s * var(--emk, 1)) ease-in-out infinite; } .mv-latido > * { animation: emLat calc(.9s * var(--emk, 1)) ease-in-out infinite; } .mv-giro > * { animation: emGiro calc(2.4s * var(--emk, 1)) linear infinite; }
+.mv-temblor > * { animation: emTem calc(.22s * var(--emk, 1)) linear infinite; } .mv-flotar > * { animation: emFlo calc(2.2s * var(--emk, 1)) ease-in-out infinite; } .mv-balanceo > * { animation: emBal calc(1.2s * var(--emk, 1)) ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes emBote { 0%, 100% { translate: 0 0; } 50% { translate: 0 -12%; } }
+@keyframes emLat { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.12); } 60% { transform: scale(.96); } }
+@keyframes emGiro { to { rotate: 360deg; } }
+@keyframes emTem { 0%, 100% { translate: 0 0; } 25% { translate: -3% 1%; } 75% { translate: 3% -1%; } }
+@keyframes emFlo { 0%, 100% { translate: 0 4%; } 50% { translate: 0 -6%; } }
+@keyframes emBal { 0%, 100% { rotate: -10deg; } 50% { rotate: 10deg; } }
+@media (prefers-reduced-motion: reduce) { .emo-mv > * { animation: none !important; } }
+.emo-offer .emo-pv { width: 96px; height: 92px; margin: 4px auto 2px; display: grid; place-items: center; }
+.emo-offer .emo-pv .emo-svg, .emo-offer .emo-pv .emo-mv { width: 100%; height: 100%; }
+.emo-zoom { width: min(62vmin, 320px); aspect-ratio: 110 / 104; }
+.emo-zoom .emo-svg, .emo-zoom .emo-mv { width: 100%; height: 100%; display: block; }

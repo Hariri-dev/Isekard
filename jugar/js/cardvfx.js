@@ -17,21 +17,23 @@ const ctr = n => { if (Array.isArray(n)) return { x: n[0], y: n[1], w: n[2] || 1
 
 /* ================= lienzo de luz ================= */
 let cv = null, g = null, W = 0, H = 0, DPR = 1, raf = 0, last = 0; const items = [], MAX = 900;
-const fit = () => { if (!cv) return; DPR = Math.min(2, G.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); };
+// calidad adaptativa: si los efectos bajan de ~40 fps durante un par de segundos, se pasa a modo bajo (lienzo a resolución 1x, menos partículas, sin ambiente de zonas). En móvil (html.lite) se empieza ya en 1x
+let LOW = false, fN = 0, fT = 0, slow = 0; const low = () => { if (LOW) return; LOW = true; D.documentElement.classList.add('vfx-low'); fit(); ZON = []; };
+const fit = () => { if (!cv) return; DPR = LOW ? .6 : LITE() ? 1 : Math.min(2, G.devicePixelRatio || 1); /* en calidad baja el lienzo se pinta a menos resolución y el navegador lo estira (la luz es difusa: apenas se nota) */ W = innerWidth; H = innerHeight; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); };
 const layer = () => { if (cv && cv.isConnected) return; cv = D.createElement('canvas'); cv.id = 'cvfx'; D.body.append(cv); g = cv.getContext('2d'); fit(); };
 addEventListener('resize', fit);
-const Q = () => LITE() ? .5 : 1;
+const Q = () => LOW ? .3 : LITE() ? .5 : 1;
 const SPR = {}; const sprite = c => { if (SPR[c]) return SPR[c]; const s = D.createElement('canvas'); s.width = s.height = 64; const x = s.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.2, rgba(c, .95)); gr.addColorStop(.5, rgba(c, .3)); gr.addColorStop(1, rgba(c, 0)); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return (SPR[c] = s); };
 const SMK = {}; const smokeSpr = c => { if (SMK[c]) return SMK[c]; const s = D.createElement('canvas'); s.width = s.height = 64; const x = s.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, rgba(c, .55)); gr.addColorStop(.6, rgba(c, .22)); gr.addColorStop(1, rgba(c, 0)); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return (SMK[c] = s); };
-const glow = (x, y, r, c, a) => { if (r <= .5 || a <= 0) return; g.globalAlpha = Math.min(1, a); g.drawImage(sprite(c), x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; };
-const loop = t => { const dt = Math.min(.05, (t - (last || t)) / 1000); last = t; g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H); g.lineCap = 'round'; g.lineJoin = 'round';
+const glow = (x, y, r, c, a) => { if (LOW) { if (a < .06) return; r *= .72; } if (r <= .5 || a <= 0) return; g.globalAlpha = Math.min(1, a); g.drawImage(sprite(c), x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; };
+const loop = t => { const raw = (t - (last || t)) / 1000, dt = Math.min(.05, raw); last = t; if (!LOW && raw > 0 && !D.hidden) { fN++; fT += raw; if (fN >= 45) { if (fN / fT < 40) { if (++slow >= 2) low(); } else slow = 0; fN = 0; fT = 0; } } g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H); g.lineCap = 'round'; g.lineJoin = 'round';
   for (let i = items.length - 1; i >= 0; i--) { const it = items[i]; it.t += dt; if (it.t >= it.d) items.splice(i, 1); }
   // primero lo que oscurece (humo, esquirlas) y después la luz, sumada encima
   for (const pass of [0, 1]) { g.globalCompositeOperation = pass ? 'lighter' : 'source-over';
     for (let i = 0; i < items.length; i++) { const it = items[i]; if (it.t < 0 || (it.dark ? 0 : 1) !== pass) continue; try { it.f(it.t / it.d, dt, it); } catch (e) { it.t = it.d; } } }
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   if (items.length) raf = requestAnimationFrame(loop); else { raf = 0; last = 0; g.clearRect(0, 0, W, H); } };
-const push = (d, f, delay = 0, dark) => { if (items.length > MAX) return null; layer(); const o = { t: -delay, d, f, dark }; items.push(o); if (!raf) raf = requestAnimationFrame(loop); return o; };
+const push = (d, f, delay = 0, dark) => { if (items.length > (LOW ? 220 : LITE() ? 450 : MAX)) return null; layer(); const o = { t: -delay, d, f, dark }; items.push(o); if (!raf) raf = requestAnimationFrame(loop); return o; };
 const later = (ms, f) => setTimeout(f, ms);
 
 /* ---------- piezas básicas ---------- */
@@ -358,10 +360,10 @@ const ZAMB = {
   abismo(z) { g.globalCompositeOperation = 'source-over'; const by = z.bottom - z.h * .18; g.fillStyle = 'rgba(4,2,12,.3)'; g.beginPath(); g.ellipse(z.cx, by, z.h * .22, z.h * .09, 0, 0, 6.283); g.fill(); g.globalCompositeOperation = 'lighter'; for (let k = 0; k < 6; k++) { const ph = (z.t * .5 + k / 6) % 1, r = z.h * .3 * (1 - ph), an = k * 1.05 + ph * 4; glow(z.cx + Math.cos(an) * r * 2.2, by + Math.sin(an) * r * .5, 4, '#9a5cff', ph); } },
   bastion(z) { if (Math.random() < .12) glow(z.left + rnd(0, z.w), z.top + rnd(0, z.h), rnd(2, 5), '#ffffff', 1); g.lineWidth = 1.5; g.strokeStyle = rgba('#cfefff', .3 + Math.sin(z.t * 2) * .1); g.strokeRect(z.left + 4, z.top + 4, z.w - 8, z.h - 8); }
 };
-M.zones = list => { ZON = (list || []).filter(z => z && z.revealed && ZAMB[z.id] && z.el).map(z => { const b = z.el.getBoundingClientRect(); return { id: z.id, left: b.left, top: b.top, right: b.right, bottom: b.bottom, w: b.width, h: b.height, cx: b.left + b.width / 2, cy: b.top + b.height / 2, t: rnd(0, 10) }; });
+M.zones = list => { if (LITE() || LOW) { ZON = []; return; } ZON = (list || []).filter(z => z && z.revealed && ZAMB[z.id] && z.el).map(z => { const b = z.el.getBoundingClientRect(); return { id: z.id, left: b.left, top: b.top, right: b.right, bottom: b.bottom, w: b.width, h: b.height, cx: b.left + b.width / 2, cy: b.top + b.height / 2, t: rnd(0, 10) }; });
   if (ZON.length && !amb) { amb = push(1e9, (q, dt) => { const gm = D.getElementById('game'); if (!ZON.length || !gm || !gm.offsetWidth || D.hidden) { amb.t = amb.d; amb = null; return; } ZON.forEach(z => { z.t += dt; try { ZAMB[z.id](z, dt); } catch (e) {} }); }); } };
 M.zonesOff = () => { ZON = []; };
-M._n = () => items.length; // (pruebas) cuántas piezas hay vivas
+M._n = () => items.length; M.low = () => LOW; M.setLow = low; // (pruebas) cuántas piezas hay vivas
 
 G.CardVFXManager = M;
 })(typeof window !== 'undefined' ? window : globalThis);
