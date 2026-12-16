@@ -11,3 +11,22 @@
 @font-face { font-family: 'Gillius'; src: url('../fonts/Gillius-Italic.otf') format('opentype'); font-weight: 100 500; font-style: italic; font-display: block; }
 @font-face { font-family: 'Gillius'; src: url('../fonts/Gillius-BoldItalic.otf') format('opentype'); font-weight: 600 900; font-style: italic; font-display: block; }
 @font-face { font-family: 'Cardo'; src: url('../fonts/Cardo-Bold.ttf') format('truetype'); font-weight: 100 900; font-style: normal; font-display: block; }
+
+/* letras de los nombres de las cartas (cada carta usa la que va con su tipo o su facción). Fuentes con licencia SIL Open Font License: fonts/cartas/LICENCIA-OFL.txt */
+@font-face { font-family: 'K Audiowide'; src: url('../fonts/cartas/audiowide.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'K Bangers'; src: url('../fonts/cartas/bangers.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'K Berkshire Swash'; src: url('../fonts/cartas/berkshire-swash.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'K Bungee'; src: url('../fonts/cartas/bungee.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'K Cinzel'; src: url('../fonts/cartas/cinzel.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'K Cinzel Decorative'; src: url('../fonts/cartas/cinzel-decorative.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'K Creepster'; src: url('../fonts/cartas/creepster.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'K Grenze Gotisch'; src: url('../fonts/cartas/grenze-gotisch.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'K Kaushan Script'; src: url('../fonts/cartas/kaushan-script.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'K Lilita One'; src: url('../fonts/cartas/lilita-one.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'K Luckiest Guy'; src: url('../fonts/cartas/luckiest-guy.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'K Metal Mania'; src: url('../fonts/cartas/metal-mania.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'K Mountains of Christmas'; src: url('../fonts/cartas/mountains-of-christmas.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'K Orbitron'; src: url('../fonts/cartas/orbitron.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'K Pirata One'; src: url('../fonts/cartas/pirata-one.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'K Righteous'; src: url('../fonts/cartas/righteous.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'K Uncial Antiqua'; src: url('../fonts/cartas/uncial-antiqua.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }

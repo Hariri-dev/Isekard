@@ -328,6 +328,7 @@ function endOfTurn(st) {
   }
   for (let l = 0; l < 3; l++) if (fxOn(st, l, 'grow_all')) { let hit = 0; st.board[l].forEach(side => side.forEach(c => { if (c.revealed) { c.buff += 1; hit++; } })); if (hit) log(st, { k: 'locfx', id: st.locs[l].id, l }); }
   st.played = [];
+  if (st.turn === 3 && [0, 1, 2].some(l => fxOn(st, l, 'swap3'))) { const h = st.hands[0]; st.hands[0] = st.hands[1]; st.hands[1] = h; st.hands.forEach((a, s) => a.forEach(x => x.owner = s)); const l = [0, 1, 2].find(k => fxOn(st, k, 'swap3')); log(st, { k: 'locfx', id: st.locs[l].id, l }); st.swapped = st.turn; } // Grieta Dimensional: al TERMINAR el turno 3 los jugadores se cambian las manos
   recompute(st);
 }
 function revealLocation(st, l) {
@@ -356,7 +357,6 @@ function startTurn(st) {
     const oasis = [0, 1, 2].some(l => fxOn(st, l, 'energy') && st.locs[l].revTurn < st.turn) ? 1 : 0; // el turno en que se revela no da energía: el turno 1 siempre es 1
     st.energy[s] = st.turn + st.bonus[s] + oasis + (st.fast || 0); st.bonus[s] = 0; // st.fast: energía extra por turno en el modo de partida rápida
   }
-  if (st.turn === 3 && [0, 1, 2].some(l => fxOn(st, l, 'swap3'))) { const h = st.hands[0]; st.hands[0] = st.hands[1]; st.hands[1] = h; st.hands.forEach((a, s) => a.forEach(x => x.owner = s)); const l = [0, 1, 2].find(k => fxOn(st, k, 'swap3')); log(st, { k: 'locfx', id: st.locs[l].id, l }); } // Grieta Dimensional
   if (st.cafe && st.turn >= 5) st.stake = Math.min(8, st.stake * 2); // café de apuestas: la apuesta se dobla sola al terminar los turnos 4 y 5 (y otra vez al acabar la partida)
   while (st.pend > 0) { st.stake = Math.min(8, st.stake * 2); st.pend--; } // un OMEN lanzado el turno anterior dobla los cubos ahora, al pasar de ronda
   recompute(st);
