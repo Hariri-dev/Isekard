@@ -1680,3 +1680,28 @@ html.vfx-low .loc.cv-zone-rev { animation-duration: .5s; }
 .emo-offer .emo-pv .emo-svg, .emo-offer .emo-pv .emo-mv { width: 100%; height: 100%; }
 .emo-zoom { width: min(62vmin, 320px); aspect-ratio: 110 / 104; }
 .emo-zoom .emo-svg, .emo-zoom .emo-mv { width: 100%; height: 100%; display: block; }
+#backsBox .bk-more { display: block; margin: 14px auto 0; }
+/* tienda en el móvil: todo más pequeño, 3 por fila, para que quepa sin tanto desplazamiento */
+@media (max-width: 640px) {
+  #tab-shop .shop-sec { padding: 12px 10px 14px !important; margin-bottom: 12px !important; }
+  #tab-shop .sec-h { gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+  #tab-shop .sec-h h2 { font-size: 16px !important; }
+  #tab-shop .tchip { font-size: 9.5px !important; padding: 3px 7px !important; }
+  #tab-shop .shop-row { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 10px 6px !important; padding-bottom: 6px; }
+  #tab-shop .offer { gap: 3px; min-width: 0; }
+  #tab-shop .offer > b { font-size: 11px; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+  #tab-shop .offer > small { font-size: 9px; line-height: 1.1; }
+  #tab-shop .offer .btn.sm, #tab-shop .gacha .btn { font-size: 10.5px !important; padding: 4px 7px !important; min-height: 0 !important; gap: 3px; }
+  #tab-shop .offer .btn .ico, #tab-shop .gacha .btn .ico { width: 12px; height: 12px; }
+  #tab-shop .ic-av { width: 58px; height: 64px; margin: 2px auto; }
+  #tab-shop .emo-pv { width: 64px; height: 62px; margin: 2px auto 0; }
+  #tab-shop .backs-row .offer { padding-top: 4px; }
+  #tab-shop .shop-row.gacha-row { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 10px 6px !important; padding-top: 4px; }
+  #tab-shop .gacha { width: 100% !important; gap: 6px; }
+  #tab-shop .gacha .pack.v2 { width: 92px; height: 138px; }
+  #tab-shop .gacha a, #tab-shop .gacha small { font-size: 10px; }
+  #tab-shop .week { gap: 10px; }
+  #tab-shop .week .card { --w: min(130px, 36vw); margin-top: 8px; }
+  #tab-shop .week p, #tab-shop .week .sub { font-size: 12px; }
+  #tab-shop .week h3, #tab-shop .week h2 { font-size: 18px; }
+}
