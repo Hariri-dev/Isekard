@@ -291,6 +291,15 @@ function runReveal(st, c, fx) {
     case 'r_reaper': { const m = mine(); if (m.length) { const x = m.reduce((a, b) => b.pow < a.pow ? b : a), p = Math.max(0, x.pow); if (destroy(st, x)) c.buff += p; } break; } // Segador Carmesí
     case 'r_discard_high': { const h = st.hands[s]; if (h.length) discard(st, s, h.reduce((a, b) => costOf(st, b) > costOf(st, a) ? b : a)); break; } // Espectro del Vacío
     case 'r_raise_discard': { const id = pick(st, ((st.discarded || [[], []])[s] || []).filter(i => BYID[i])); if (id && st.board[l][s].length < cap(st, l)) { const t = mkCard(st, id, s); t.loc = l; t.revealed = true; t.turn = st.turn; st.board[l][s].push(t); fx.push(t.uid); } break; } // Jinete Espectral
+    // expansión «Fusión y Habilidad»
+    case 'r_gift_sausage': for (let i = 0; i < Math.max(1, n) && st.hands[s].length < MAXHAND; i++) st.hands[s].push(mkCard(st, 'tsalchi', s)); break; // Perro Salchicha
+    case 'f_sausage': case 'f_merge_low': case 'f_merge_high': case 'f_merge_twin': { const m = mine(); if (!m.length) break; // sin otra carta tuya aquí se queda como una carta normal
+      let x; if (d.ab === 'f_sausage') { const dog = m.filter(y => y.id === 'nv01'), real = m.filter(y => !D(y).token); x = pick(st, dog.length ? dog : real.length ? real : m); }
+      else if (d.ab === 'f_merge_low') x = m.reduce((a, y) => y.pow < a.pow ? y : a); else if (d.ab === 'f_merge_high') x = m.reduce((a, y) => y.pow > a.pow ? y : a); else x = pick(st, m);
+      x.buff += c.base + c.buff + (d.ab === 'f_merge_low' || d.ab === 'f_merge_high' ? n : 0); fx.push(x.uid); removeCard(st, c); log(st, { k: 'merge', uid: c.uid, to: x.uid });
+      if (d.ab === 'f_merge_twin' && st.hands[s].length < MAXHAND) st.hands[s].push(mkCard(st, c.id, s)); break; }
+    case 's_bless': case 's_storm': case 's_draw': { if (d.ab === 's_bless') mine().forEach(x => { x.buff += n; fx.push(x.uid); }); else if (d.ab === 's_storm') foe().forEach(x => { x.buff -= n; fx.push(x.uid); }); else draw(st, s, n);
+      removeCard(st, c); log(st, { k: 'spell', uid: c.uid, l }); break; } // las cartas de habilidad hacen su efecto y desaparecen sin dejar hueco
     case 'r_symbiote': { const m = mine(), pref = m.filter(x => !D(x).token), x = pick(st, pref.length ? pref : m); if (x) { x.buff += c.base + c.buff; fx.push(x.uid); removeCard(st, c); log(st, { k: 'merge', uid: c.uid, to: x.uid }); } break; } // Simbionte Vivo
     case 'r_plasma_core': { let g = 0; mine().forEach(x => { g += x.pow; fx.push(x.uid); removeCard(st, x); }); c.buff += g; break; } // Núcleo de Plasma
     case 'r_architect': for (let i = 0; i < n && st.hands[s].length < MAXHAND; i++) { const x = pick(st, CARDS.filter(y => y.cost === 1 && !y.token && y.id !== c.id)); if (x) { const t = mkCard(st, x.id, s); t.costMod = -1; st.hands[s].push(t); } } break; // Arquitecto de Mundos

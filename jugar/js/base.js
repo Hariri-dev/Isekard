@@ -59,14 +59,16 @@ function pasoPase(n) { if (n === 8) return { tipo: 'carta' }; if (n === 11) retu
 //   PASSC: cartas principales de los pases 1 a 17 · RES: cartas guardadas para los pases siguientes (no salen antes en la tienda) · SHOPC: orden de la tienda semanal
 //   XP_REL: las 18 cartas de la expansión (vx), 3 por pase a partir de la temporada 2 (índice 1), en los niveles 4, 12 y 16 de la senda gratis
 const XP_REL = { vx01: 1, vx04: 1, vx15: 1, vx02: 2, vx07: 2, vx13: 2, vx03: 3, vx10: 3, vx14: 3, vx05: 4, vx06: 4, vx12: 4, vx08: 5, vx11: 5, vx16: 5, vx09: 6, vx17: 6, vx18: 6 }, RES_N = 24, XP_LV = [4, 12, 16];
+//   NV_REL: expansión «Fusión y Habilidad», una carta por pase desde la temporada 2 (índice 1) en el nivel 18 de la senda gratis. El pase en curso no cambia
+const NV_REL = { nv01: 1, nv02: 2, nv05: 3, nv03: 4, nv06: 5, nv04: 6, nv07: 7 }, NV_LV = 18;
 function planCartas(CARDS) {
   const XS = CARDS.filter(c => c.extra).sort((a, b) => a.rel - b.rel), PASSC = XS.slice(0, 17), r = XS.slice(17).filter(c => !c.free), g = [r.filter(c => !c.animal && c.id[0] === 'x'), r.filter(c => c.animal), r.filter(c => !c.animal && c.id[0] !== 'x')], S0 = [];
   for (let i = 0; S0.length < r.length; i++) g.forEach(l => { if (l[i]) S0.push(l[i]); }); // la tienda semanal alterna personajes, animales y cartas nuevas
   const RES = []; for (let i = S0.length - 2; i >= 0 && RES.length < RES_N; i--) RES.push(S0[i]); // la última se quedó en la tienda la primera semana: se respeta
-  const rs = new Set(RES.map(c => c.id)), SHOPC = S0.filter(c => !rs.has(c.id)), XPC = CARDS.filter(c => c.xpn && XP_REL[c.id] != null);
-  const plan = p => ({ carta: (p < PASSC.length ? PASSC[p] : RES.length ? RES[(p - PASSC.length) % RES.length] : PASSC[p % PASSC.length]).id, extra: XPC.filter(c => XP_REL[c.id] === p).map(c => c.id) });
-  const pasos = p => { const L = Array.from({ length: 20 }, (_, i) => pasoPase(i + 1)); plan(p).extra.slice(0, XP_LV.length).forEach((id, i) => { L[XP_LV[i] - 1] = { tipo: 'carta', carta: id }; }); return L; };
-  return { PASSC, SHOPC, RES, plan, pasos, XP_REL };
+  const rs = new Set(RES.map(c => c.id)), SHOPC = S0.filter(c => !rs.has(c.id)), XPC = CARDS.filter(c => c.xpn && XP_REL[c.id] != null); const NVC = CARDS.filter(c => c.xpn && NV_REL[c.id] != null);
+  const plan = p => ({ carta: (p < PASSC.length ? PASSC[p] : RES.length ? RES[(p - PASSC.length) % RES.length] : PASSC[p % PASSC.length]).id, extra: [...XPC.filter(c => XP_REL[c.id] === p), ...NVC.filter(c => NV_REL[c.id] === p)].map(c => c.id) });
+  const pasos = p => { const L = Array.from({ length: 20 }, (_, i) => pasoPase(i + 1)); XPC.filter(c => XP_REL[c.id] === p).slice(0, XP_LV.length).forEach((c, i) => { L[XP_LV[i] - 1] = { tipo: 'carta', carta: c.id }; }); NVC.filter(c => NV_REL[c.id] === p).slice(0, 1).forEach(c => { L[NV_LV - 1] = { tipo: 'carta', carta: c.id }; }); return L; };
+  return { PASSC, SHOPC, RES, plan, pasos, XP_REL, NV_REL };
 }
 const FONDOS_PERFIL = [{ id: 'nebulosa', nombre: 'Nebulosa', colores: ['#3a2a8a', '#8a3a9e', '#ff5fa2'] }, { id: 'oceano', nombre: 'Océano', colores: ['#0b2a6a', '#1f6fd0', '#4fe0ff'] }, { id: 'bosque', nombre: 'Bosque', colores: ['#0f3a2a', '#1f8a5a', '#9fe870'] }, { id: 'atardecer', nombre: 'Atardecer', colores: ['#5a1a6a', '#e8502a', '#ffc24a'] }, { id: 'medianoche', nombre: 'Medianoche', colores: ['#0a0626', '#1d1a5a', '#4a3aa8'] }, { id: 'tesoro', nombre: 'Tesoro', colores: ['#6a3a08', '#d89a1a', '#fff0a8'] }];
 G.SNAPO_BASE = { MODOS, EVENTOS, TITULOS, CQP, CQSHOP, NOMBRE, nombre, icono, ponIcono, FONDOS_PERFIL, ICONOS, icoStyle, aplicar, ECO, MIS, MISN, CQ, CQN, WEEK, EPOCH, temporada, pasoPase, planCartas };

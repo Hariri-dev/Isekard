@@ -178,7 +178,7 @@ const MEAS = {}, MEASP = {};
 function measureArt(href) { if (!href || typeof Image === 'undefined' || typeof document === 'undefined') return Promise.resolve(null); if (MEAS[href] !== undefined) return Promise.resolve(MEAS[href]); if (MEASP[href]) return MEASP[href];
   return MEASP[href] = new Promise(res => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { try { const W = im.naturalWidth, H = im.naturalHeight, w = 90, h = Math.max(1, Math.round(90 * H / W)), c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(im, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data; let t = h, b = -1, l = w, r = -1, tr = 0;
       for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) { if (d[(y * w + i) * 4 + 3] < 24) { tr++; continue; } if (y < t) t = y; if (y > b) b = y; if (i < l) l = i; if (i > r) r = i; }
-      MEAS[href] = b < 0 ? null : { W, H, t: t / h, b: (b + 1) / h, l: l / w, r: (r + 1) / w, tr: tr / (w * h) }; } catch (e) { MEAS[href] = null; } res(MEAS[href]); }; im.onerror = () => { MEAS[href] = null; res(null); }; im.src = href; }); }
+      MEAS[href] = b < 0 ? null : { W, H, t: t / h, b: (b + 1) / h, l: l / w, r: (r + 1) / w, tr: tr / (w * h) }; } catch (e) { MEAS[href] = null; } res(MEAS[href]); if (!G.__measT && typeof dispatchEvent === 'function') G.__measT = setTimeout(() => { G.__measT = 0; dispatchEvent(new Event('card-art-medida')); }, 80); }; /* aviso: ya se sabe dónde está el personaje y las cartas se pueden volver a dibujar en 3D */ im.onerror = () => { MEAS[href] = null; res(null); }; im.src = href; }); }
 function measureAll() { const L = new Set(Object.values(ART)); Object.values(ARTX).forEach(X => { if (X && X.chr) L.add(X.chr); }); return Promise.all([...L].filter(h => typeof h === 'string').map(measureArt)); }
 const f1 = n => n.toFixed(1);
 
@@ -309,6 +309,10 @@ function emblem(k, x, y, c) {
     brasa: `<path d="M 0,-9 C 7,-2 6,3 5,5 A 5.5,5.5 0 0 1 -5,5 C -6,2 -3,0 -3,-3 C -1,-2 0,-5 0,-9 Z" fill="${c}"/>`, escarcha: `<path d="M -8,0 H 8 M 0,-8 V 8 M -5.5,-5.5 L 5.5,5.5 M -5.5,5.5 L 5.5,-5.5" stroke="${c}" stroke-width="2" stroke-linecap="round"/>` };
   return `<g transform="translate(${x},${y})">${P[k] || P.nebula}</g>`;
 }
+// cartas de habilidad (sin poder: un sello violeta con una estrella) y de fusión (dos anillos unidos bajo el poder)
+function kindBadge(k, ink) { const id = 'k' + (++UID);
+  if (k === 'spell') { const sh = 'M 0,-27 L 23,-13 L 23,13 L 0,27 L -23,13 L -23,-13 Z'; return `<g transform="translate(276,20)"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8b8ff"/><stop offset="1" stop-color="#7a2ad8"/></linearGradient></defs><path d="${sh}" fill="${ink}" transform="translate(1.5,3)" opacity=".4"/><path d="${sh}" fill="url(#${id})" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round"/><path d="${sh}" fill="none" stroke="#fff" stroke-width="1.6" opacity=".5" transform="scale(.82)"/>${star4(0, 0, 15, '#ffffff')}<circle r="3.4" fill="#ffe27a"/></g>`; }
+  return `<g transform="translate(276,58)"><circle r="13" fill="${ink}" transform="translate(1,2)" opacity=".4"/><circle r="13" fill="#3a1a6a" stroke="${ink}" stroke-width="2"/><circle cx="-4" r="6" fill="none" stroke="#ffd76a" stroke-width="2.6"/><circle cx="4" r="6" fill="none" stroke="#7af0ff" stroke-width="2.6"/></g>`; }
 function badge(kind, x, y, n, ink) { const ch = kind === 'up' || kind === 'down';
   const col = kind === 'cost' ? ['#9fe8ff', '#2a74ea'] : kind === 'cup' ? ['#c8ff9a', '#2fae4a'] : kind === 'up' ? ['#7dff6a', '#0f9a3a'] : kind === 'down' ? ['#ff8a8a', '#c0142e'] : ['#ffe58a', '#ff7a1c'] /* poder por encima del original: verde · por debajo: rojo · igual: color normal */, id = 'b' + (++UID);
   const shape = kind === 'cost' || kind === 'cup' ? 'M 0,-25 A 25,25 0 1 1 -0.1,-25 Z' : 'M 0,-27 L 23,-13 L 23,13 L 0,27 L -23,13 L -23,-13 Z';
@@ -369,6 +373,7 @@ function applyVariant(card, v) { // cada carta combina a su manera el tema de la
 const SCI = { jardin: 'petals', bosque: 'leaves', ciudad: 'notes', desierto: 'stars', biblioteca: 'stars', observatorio: 'stars' };
 const NIGHT = (scene, items) => ({ scene, sky: ['#07041a', '#241260', '#6a2aa8'], items: items || 'stars' });
 const ASKIN = {
+  teckel: { gala: ['tophat', 'bowtie', 'sausage', 'salon'], sombra: ['pirate', 'bandana', null, 'ruinas', '#d8364a'], neon: ['cap', 'cyber', 'sausage', 'ciudad'], verano: ['shades', 'lei', 'sausage', 'playa'] },
   ardilla: { gala: ['tophat', 'bowtie', 'acorn', 'salon', '#7ed66a'], sombra: ['band', 'scarf', null, NIGHT('bosque', 'leaves')], neon: ['phones', 'cyber', 'wave', 'arcade'], verano: ['flowercrown', 'lei', 'icecream', 'jardin'] },
   perro: { gala: ['crown', 'medal', 'bone', 'salon'], sombra: ['pirate', 'bandana', null, 'ruinas', '#d8364a'], neon: ['cap', 'cyber', 'ball', 'ciudad'], verano: ['shades', 'lei', 'ball', 'playa'] },
   gato: { gala: ['tiara', 'pearls', null, 'salon', '#ff7ac0'], sombra: ['wizard', 'cape', null, 'observatorio'], neon: ['phones', 'cyber', 'mic', 'arcade'], verano: ['strawhat', 'bandana', 'fish', 'playa', '#ff7a5c'] },
@@ -863,7 +868,7 @@ function svg(card, opt = {}) {
     <text x="272" y="387.5" text-anchor="end" font-family="${TITLE}" font-weight="800" font-size="11" letter-spacing="1.5" fill="${dark(fr, .62)}">Nº ${String(card.num || 1).padStart(2, '0')}</text>
     <path d="M 132,383 H 226" stroke="${dark(fr, .62)}" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="1 5" opacity=".7"/></g>`;
   const cost = opt.cost != null ? opt.cost : card.cost, pow = opt.pow != null ? opt.pow : card.power;
-  const pwb = badge(pow > card.power ? 'up' : pow < card.power ? 'down' : 'pow', 276, 20, pow, ink), cob = opt.hideCost ? '' : badge(cost < card.cost ? 'cup' : 'cost', 24, 20, cost, ink), badges = opt.mini ? (cob ? `<g transform="translate(36,28) scale(1.6) translate(-24,-20)">${cob}</g>` : '') + `<g transform="translate(262,30) scale(1.7) translate(-276,-20)">${pwb}</g>` : cob + pwb; // en las cartas pequeñas de la partida (mano y tablero) el coste y el poder van mucho más grandes
+  const pwb = card.kind === 'spell' ? kindBadge('spell', ink) : badge(pow > card.power ? 'up' : pow < card.power ? 'down' : 'pow', 276, 20, pow, ink) + (card.kind === 'fusion' ? kindBadge('fusion', ink) : ''), cob = opt.hideCost ? '' : badge(cost < card.cost ? 'cup' : 'cost', 24, 20, cost, ink), badges = opt.mini ? (cob ? `<g transform="translate(36,28) scale(1.6) translate(-24,-20)">${cob}</g>` : '') + `<g transform="translate(262,30) scale(1.7) translate(-276,-20)">${pwb}</g>` : cob + pwb; // en las cartas pequeñas de la partida (mano y tablero) el coste y el poder van mucho más grandes
   const cn = [[10, 10, 1, 1], [290, 10, -1, 1], [10, 390, 1, -1], [290, 390, -1, -1]], dkc = dark(fr, .55);
   let deco = '';
   if (fs >= 1) deco += `<rect x="5" y="5" width="290" height="390" rx="20" fill="none" stroke="${fs >= 4 ? '#fff' : frL}" stroke-width="1.4" opacity=".85"/>` + cn.map(q => star4(q[0], q[1], 6, fs >= 4 ? '#fff' : frL)).join('');

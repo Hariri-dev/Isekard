@@ -1877,3 +1877,83 @@ html.vfx-low .loc.cv-zone-rev { animation-duration: .5s; }
 @keyframes hsSqIn { 0%, 72% { transform: scaleX(1); } 85% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
 @keyframes hsShowLate { 0% { opacity: 0; } 85% { opacity: 1; } 100% { opacity: 1; } }
 @keyframes hsHideLate { 0% { opacity: 1; } 85% { opacity: 0; } 100% { opacity: 0; } }
+/* tienda (ordenador y tableta): las filas se centran, sin hueco vacío a la derecha cuando hay pocos artículos */
+@media (min-width: 641px) {
+  #tab-shop .shop-row:not(.gacha-row) { grid-template-columns: repeat(auto-fit, minmax(170px, 200px)) !important; justify-content: center !important; gap: 22px 22px !important; }
+}
+@media (min-width: 641px) {
+  #tab-shop .shop-row:not(.gacha-row) { display: flex !important; flex-wrap: wrap; justify-content: center !important; gap: 20px 16px !important; }
+  #tab-shop .shop-row:not(.gacha-row) > * { flex: 1 1 0; min-width: 138px; max-width: 200px; }
+  #tab-shop .shop-row:not(.gacha-row) > p.sub { flex-basis: 100%; max-width: none; }
+}
+/* ===== colección: mazos pequeños, 3 por fila, como en Marvel Snap (retrato cuadrado sobre un pedestal de luz, el reverso encima y el nombre debajo) ===== */
+#colHome .deck-tiles { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 18px 10px !important; padding: 10px 4px 14px !important; overflow: visible !important; }
+#colHome .dtile { width: auto !important; min-width: 0; background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; overflow: visible !important; display: flex; flex-direction: column; align-items: center; }
+#colHome .dtile:hover { translate: 0 -4px; }
+#colHome .dtile .art { position: relative; width: 78%; height: auto !important; aspect-ratio: 1 / 1.08; border-radius: 10px; overflow: visible; background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--fc) 55%, #2a1a6a), #1a1048); box-shadow: 0 0 0 2px #150d33, 0 0 0 4px color-mix(in srgb, var(--fc) 70%, #150d33); }
+#colHome .dtile .art > svg { border-radius: 9px; }
+#colHome .dtile .art::after { display: none; }
+#colHome .dtile .art::before { content: ''; position: absolute; left: -14%; right: -14%; bottom: -14px; height: 22px; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgba(90, 200, 255, .95), rgba(60, 140, 255, .45) 55%, transparent); filter: blur(1px); }
+#colHome .dtile .mini-back { --w: 34% !important; width: 34%; right: -12% !important; bottom: -8% !important; transform: rotate(8deg) !important; }
+#colHome .dtile .dt-use { position: absolute; top: -8px; left: 50%; translate: -50% 0; z-index: 3; padding: 1px 7px; font-size: 9.5px; white-space: nowrap; }
+#colHome .dtile .dt-info { padding: 14px 2px 0 !important; text-align: center; width: 100%; }
+#colHome .dtile .dt-info b { font: italic 700 13px var(--f-tit) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 0 #150d33; }
+#colHome .dtile .dt-meta { display: none; }
+#colHome .dtile.on .art { box-shadow: 0 0 0 2px #150d33, 0 0 0 4px #ffd76a, 0 0 18px rgba(255, 215, 106, .6); }
+#colHome .dtile.on .art::before { background: radial-gradient(closest-side, rgba(255, 220, 120, .95), rgba(255, 180, 60, .45) 55%, transparent); }
+#colHome .dtile.new { border: 0 !important; opacity: .9; }
+#colHome .dtile.new span { width: 78%; aspect-ratio: 1 / 1.08; display: grid; place-items: center; border-radius: 10px; border: 2px dashed rgba(255, 255, 255, .35); background: rgba(255, 255, 255, .05); font-size: 34px !important; }
+#colHome .dtile.new b { padding-top: 10px; font-size: 12px !important; text-align: center; }
+#colHome .dtile.new:hover span { border-color: #ffd76a; }
+@media (max-width: 640px) {
+  #colHome .deck-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 14px 6px !important; }
+  #colHome .dtile .dt-info b { font-size: 11px !important; }
+  #colHome .dtile .dt-use { font-size: 8.5px; }
+}
+#colHome .dtile { isolation: isolate; }
+#colHome .dtile .art { width: 84%; }
+#colHome .dtile .art::before { bottom: -16px; height: 26px; }
+#colHome .dtile .dt-info b { font-size: 12px !important; white-space: normal !important; line-height: 1.1; display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#colHome .dtile .art { box-shadow: 0 0 0 2px #150d33, 0 0 0 4px color-mix(in srgb, var(--fc) 70%, #150d33), 0 16px 14px -6px rgba(90, 200, 255, .85), 0 22px 26px -4px rgba(60, 140, 255, .45) !important; }
+#colHome .dtile.on .art { box-shadow: 0 0 0 2px #150d33, 0 0 0 4px #ffd76a, 0 0 16px rgba(255, 215, 106, .55), 0 16px 14px -6px rgba(255, 210, 110, .9), 0 22px 26px -4px rgba(255, 170, 60, .45) !important; }
+@media (max-width: 640px) {
+  #colHome .deck-tiles { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; overflow-y: visible !important; gap: 4px !important; padding: 12px 6px 10px !important; scroll-snap-type: x proximity; scrollbar-width: none; }
+  #colHome .deck-tiles::-webkit-scrollbar { display: none; }
+  #colHome .dtile { flex: 0 0 18.5%; scroll-snap-align: start; }
+  #colHome .dtile:hover { translate: none; }
+  #colHome .dtile .art { width: 74%; border-radius: 8px; }
+  #colHome .dtile .art > svg { border-radius: 7px; }
+  #colHome .dtile .art { box-shadow: 0 0 0 1.5px #150d33, 0 0 0 3px color-mix(in srgb, var(--fc) 70%, #150d33), 0 10px 9px -5px rgba(90, 200, 255, .85), 0 14px 16px -4px rgba(60, 140, 255, .4) !important; }
+  #colHome .dtile.on .art { box-shadow: 0 0 0 1.5px #150d33, 0 0 0 3px #ffd76a, 0 0 10px rgba(255, 215, 106, .55), 0 10px 9px -5px rgba(255, 210, 110, .9), 0 14px 16px -4px rgba(255, 170, 60, .4) !important; }
+  #colHome .dtile .art::before { bottom: -10px; height: 16px; }
+  #colHome .dtile .mini-back { width: 36%; right: -14% !important; bottom: -10% !important; }
+  #colHome .dtile .dt-use { top: -9px; font-size: 7.5px; padding: 0 5px; }
+  #colHome .dtile .dt-info { padding-top: 9px !important; }
+  #colHome .dtile .dt-info b { font-size: 9.5px !important; -webkit-line-clamp: 2; line-height: 1.05; word-break: break-word; }
+  #colHome .dtile.new span { width: 74%; font-size: 22px !important; border-radius: 8px; border-width: 1.5px; }
+  #colHome .dtile.new b { padding-top: 9px; font-size: 9.5px !important; white-space: nowrap; }
+}
+@media (max-width: 640px) {
+  #tab-collection #grid { grid-template-columns: repeat(var(--colN, 5), minmax(0, 1fr)) !important; gap: 7px 4px !important; padding: 2px 2px 20px; }
+  #tab-collection #grid .cbar, #tab-collection #grid .rk { display: none !important; }
+  #tab-collection #grid .cwrap .card:hover { transform: none; }
+  #tab-collection #grid .cboost { padding: 1px 5px 1px 2px; gap: 1px; border-width: 1.5px; font-size: 9px; bottom: 1%; }
+  #tab-collection #grid .cboost .ico { width: 11px; height: 11px; }
+  #tab-collection #grid .newtag { font-size: 7.5px; padding: 1px 4px; top: -3px; }
+  #tab-collection #grid .srar { font-size: 7px; padding: 0 3px; min-width: 0; right: -2px; top: 18px; }
+  #tab-collection #grid .qbtn { width: 20px; height: 20px; font-size: 12px; bottom: 4px; right: 2px; }
+  #tab-collection #grid .cwrap.indeck::after { width: 16px; height: 16px; font-size: 9px; left: 3px; bottom: 4px; border-width: 1.5px; }
+  #tab-collection #grid .gsec { margin-top: 8px; }
+}
+.card.cv-chomp { animation: cvchomp .3s ease-out; } @keyframes cvchomp { 0% { scale: 1; } 35% { scale: 1.08 .92; translate: 0 3px; } 70% { scale: .97 1.04; } 100% { scale: 1; translate: 0 0; } }
+@media (max-width: 640px) {
+  #colCards .filters { margin: 6px 0 10px; }
+  #colCards .fbar { gap: 6px; }
+  #colCards .fbtn.fmob { flex: 1 1 100%; width: 100%; height: 40px; padding: 0 14px; gap: 8px; border-radius: 12px; background: linear-gradient(180deg, rgba(40, 26, 110, .85), rgba(14, 8, 48, .85)); }
+  #colCards .fbtn.fmob .fsum { margin-left: auto; font: italic 700 12px var(--f-btn, var(--f)); opacity: .75; }
+  #colCards .fbtn.fmob .fchev { width: 9px; height: 9px; border-right: 2.5px solid #ffd76a; border-bottom: 2.5px solid #ffd76a; rotate: 45deg; translate: 0 -2px; transition: rotate .2s, translate .2s; }
+  #colCards .fbtn.fmob.on { border-radius: 12px 12px 0 0; border-bottom-color: transparent; }
+  #colCards .fbtn.fmob.on .fchev { rotate: 225deg; translate: 0 2px; }
+  #colCards .fpanel { margin-top: 0; border-radius: 0 0 14px 14px; padding: 12px; gap: 12px; border-top: 0; }
+  #colCards .fgs .fsearch { height: 38px; max-width: none; }
+}

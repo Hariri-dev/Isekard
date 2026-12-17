@@ -1,6 +1,6 @@
 // CONTENIDO DEL JUEGO · generado por el editor (EDITOR.bat). Para cambiarlo, abre el editor.
 window.SNAPO_CONTENIDO = {
- "version": 104,
+ "version": 105,
  "servidor": {
   "url": "https://repiuimyfadsybxafpff.supabase.co",
   "clave": "sb_publishable_0ZYPXE7Me8xqwU203PMX4g_uUreDHEF"
@@ -439,7 +439,7 @@ window.SNAPO_CONTENIDO = {
    "id": "rehkp0",
    "auto": true,
    "fecha": "2026-12-16",
-   "version": 104,
+   "version": 105,
    "titulo": {
     "es": "Actualización",
     "en": "Update"
@@ -494,6 +494,11 @@ window.SNAPO_CONTENIDO = {
      "es": "Dibujo nuevo: Nosfer",
      "en": "New art: Nosfer",
      "k": "arte:m05"
+    },
+    {
+     "es": "Mejoras visuales y de sonido",
+     "en": "Visual and sound improvements",
+     "k": "vis"
     }
    ]
   },
@@ -514,5 +519,8 @@ window.SNAPO_CONTENIDO = {
     }
    ]
   }
- ]
+ ],
+ "placa": {
+  "adornos": "no"
+ }
 };
