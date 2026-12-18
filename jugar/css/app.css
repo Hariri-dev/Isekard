@@ -1957,3 +1957,38 @@ html.vfx-low .loc.cv-zone-rev { animation-duration: .5s; }
   #colCards .fpanel { margin-top: 0; border-radius: 0 0 14px 14px; padding: 12px; gap: 12px; border-top: 0; }
   #colCards .fgs .fsearch { height: 38px; max-width: none; }
 }
+/* móvil: botones flotantes de ordenar (izquierda) y filtrar (derecha) y sus paneles laterales, como en Marvel Snap */
+.cfab, .cdraw, .cdraw-bg { display: none; }
+@media (max-width: 640px) {
+  #colCards .fbar:not(:has(*)) { display: none; }
+  #colCards .cfab { display: grid; place-items: center; position: fixed; bottom: calc(var(--navH, 64px) + 12px); z-index: 45; width: 50px; height: 50px; padding: 0; border: 0; color: #fff; cursor: pointer;
+    clip-path: polygon(25% 2%, 75% 2%, 99% 50%, 75% 98%, 25% 98%, 1% 50%); background: linear-gradient(180deg, #4ad8ff, #1a6ae0 55%, #0e3a9a); filter: drop-shadow(0 4px 6px rgba(0,0,0,.55)); }
+  #colCards .cfab::before { content: ''; position: absolute; inset: 3px; clip-path: inherit; background: linear-gradient(180deg, #2a8af0, #0c2a7a); }
+  #colCards .cfab svg { position: relative; width: 24px; height: 24px; }
+  #colCards .cfab.l { left: 10px; } #colCards .cfab.r { right: 10px; }
+  #colCards .cfab.on::before { background: linear-gradient(180deg, #7af0ff, #2a8af0); }
+  #colCards .cfab i { position: absolute; top: 3px; right: 6px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #ff4a6a; border: 2px solid #150d33; font: 800 10px/13px var(--f); font-style: normal; text-align: center; }
+  #colCards .cdraw-bg { display: block; position: fixed; inset: 0; z-index: 60; background: rgba(6, 3, 24, .55); backdrop-filter: blur(4px); animation: cdfade .2s both; }
+  #colCards .cdraw { display: flex; flex-direction: column; gap: 14px; position: fixed; top: 0; bottom: var(--navH, 64px); z-index: 61; overflow-y: auto; padding: max(18px, env(safe-area-inset-top)) 16px 16px; background: linear-gradient(180deg, #0f0a2c, #07051a); color: #fff; box-shadow: 0 0 24px rgba(0,0,0,.6); }
+  #colCards .cdraw.r { right: 0; width: min(86vw, 340px); border-left: 2px solid #4a8af0; animation: cdinR .22s ease-out both; clip-path: polygon(0 26px, 26px 0, 100% 0, 100% 100%, 0 100%); }
+  #colCards .cdraw.l { left: 0; top: auto; max-height: calc(100% - var(--navH, 64px) - 20px); width: min(64vw, 260px); border-right: 2px solid #4a8af0; border-top: 2px solid #4a8af0; animation: cdinL .22s ease-out both; clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%); }
+  #colCards .cdraw h3 { margin: 0; font: italic 900 22px var(--f-tit); letter-spacing: .5px; text-transform: uppercase; background: linear-gradient(180deg, #fff, #9fd8ff); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 #0a2a6a); }
+  #colCards .cd-sec small { display: block; margin-bottom: 8px; font: italic 900 13.5px var(--f-tit); letter-spacing: .4px; text-transform: uppercase; }
+  #colCards .cd-sec .fsearch { height: 42px; max-width: none; border-radius: 4px; border: 2px solid #3a9af0; background: #000; }
+  #colCards .cd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #colCards .cd-sec.cost .cd-grid { grid-template-columns: repeat(6, 1fr); gap: 5px; }
+  #colCards .cd-grid button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 6px 8px; color: #e8e4ff; background: #0a0820; border: 1.5px solid #7a78a0; font: italic 800 12.5px var(--f-btn, var(--f)); text-transform: uppercase; cursor: pointer; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px)); }
+  #colCards .cd-sec.cost .cd-grid button { min-height: 38px; padding: 0; font-size: 16px; }
+  #colCards .cd-grid button.on { color: #fff; border-color: #7af0ff; background: linear-gradient(180deg, #2a8af0, #1a4ac0); box-shadow: inset 0 0 12px rgba(122,240,255,.45); }
+  #colCards .cd-sort { display: flex; flex-direction: column; gap: 2px; margin: 0 -16px; }
+  #colCards .cd-sort button { display: flex; align-items: center; gap: 14px; padding: 11px 18px; background: none; border: 0; color: #c8c4e8; font: italic 900 17px var(--f-tit); text-transform: uppercase; text-align: left; cursor: pointer; }
+  #colCards .cd-sort button svg { width: 26px; height: 26px; flex: none; opacity: .85; }
+  #colCards .cd-sort button.on { color: #fff; background: linear-gradient(90deg, #3ad8ff, #2a6ae0 70%, rgba(42,106,224,0)); box-shadow: 0 0 14px rgba(58,216,255,.45); }
+  #colCards .cd-foot { display: flex; gap: 10px; margin-top: auto; padding-top: 6px; }
+  #colCards .cd-btn { flex: 1; height: 46px; border: 0; color: #fff; font: italic 900 15px var(--f-tit); text-transform: uppercase; cursor: pointer; clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%); }
+  #colCards .cd-btn.blue { flex: none; width: 82%; align-self: center; background: linear-gradient(180deg, #3a7af0, #1a3aa8); }
+  #colCards .cd-btn.red { background: linear-gradient(180deg, #a8283a, #5a0e1a); font-size: 13px; }
+  #colCards .cd-btn.purple { background: linear-gradient(180deg, #b45aff, #6a1ad0); box-shadow: inset 0 0 0 2px rgba(255,255,255,.25); }
+  #colCards #grid { padding-bottom: 76px !important; }
+}
+@keyframes cdinR { from { transform: translateX(100%); } } @keyframes cdinL { from { transform: translateX(-100%); } } @keyframes cdfade { from { opacity: 0; } }
