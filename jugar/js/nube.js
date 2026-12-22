@@ -48,6 +48,8 @@ G.NUBE = { on, user: () => ses ? { uid: ses.uid, email: ses.email } : null,
       if (r.ok || r.status === 409 || /Duplicate|already exists/i.test(tx)) return pub; const e = Error((() => { try { const j = JSON.parse(tx); return j.message || j.error || 'HTTP ' + r.status; } catch (x) { return 'HTTP ' + r.status; } })()); e.status = r.status; throw e; }
     catch (e) { if (!e.status) e.red = true; throw e; } finally { clearTimeout(tm); } },
   // primer nombre gratis; después cuesta lingotes, que descuenta el servidor. Responde { ok } o { ok: false, motivo: 'repetido' | 'lingotes' | 'formato' }
+  // gremios: todas las acciones pasan por funciones del servidor (gremio_estado, gremio_crear, gremio_unirse…)
+  gremio(f, b) { if (!/^[a-z_]+$/.test(f)) throw Error('gremio'); return call('/rest/v1/rpc/gremio_' + f, { method: 'POST', body: b || {} }); },
   nombre(n) { return call('/rest/v1/rpc/cambiar_nombre', { method: 'POST', body: { p_nombre: n } }); },
   async hora() { const t0 = Date.now(), ms = await req('/rest/v1/rpc/ahora', { method: 'POST', body: {} }); return +ms - (t0 + Date.now()) / 2; }, // diferencia entre la hora del servidor y la de este ordenador
   // compras con dinero real ya pagadas que aún no se han entregado a esta cuenta, y marcar una como entregada (el servidor solo lo acepta una vez)

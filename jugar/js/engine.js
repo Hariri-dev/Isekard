@@ -315,9 +315,11 @@ function revealOrder(st) {
   const turnPlays = st.played.slice();
   return [...turnPlays.filter(p => p.s === first), ...turnPlays.filter(p => p.s !== first)].map(p => p.uid);
 }
-function endOfTurn(st) {
+// quién cambia a quién al acabar el turno: st.eot = [{ u: carta que actúa, d: { carta afectada: diferencia de poder } }], para animar el cambio en la carta que toca
+const buffsOf = st => { const m = {}; allCards(st).forEach(c => m[c.uid] = c.buff); st.hands.forEach(h => h.forEach(c => m[c.uid] = c.buff)); return m; };
+function endOfTurn(st) { st.eot = [];
   for (let l = 0; l < 3; l++) for (let s = 0; s < 2; s++) for (const c of st.board[l][s].slice()) {
-    if (!c.revealed) continue; const d = D(c);
+    if (!c.revealed) continue; const d = D(c), acts = !!d.fn || (d.ab || '').startsWith('p_'), b0 = acts ? buffsOf(st) : null;
     if (d.fn) userFn(st, c, 'finDeTurno');
     if (d.ab === 'p_grow') c.buff += d.n;
     if (d.ab === 'p_steal') { const x = pick(st, st.board[l][1 - s].filter(y => y.revealed)); if (x) { x.buff -= d.n; c.buff += d.n; } }
@@ -330,6 +332,7 @@ function endOfTurn(st) {
     if (d.ab === 'p_spread') { const x = pick(st, allCards(st).filter(y => y.owner === s && y.revealed && y.loc !== l)); if (x) x.buff += d.n; }
     if (d.ab === 'p_drain') { const x = pick(st, st.board[l][1 - s].filter(y => y.revealed)); if (x) x.buff -= d.n; }
     if (d.ab === 'p_bless') { const x = pick(st, st.board[l][s].filter(y => y.revealed && y !== c)); if (x) x.buff += d.n; }
+    if (acts) { const b1 = buffsOf(st), q = {}; Object.keys(b1).forEach(u => { if (b0[u] != null && b1[u] !== b0[u]) q[u] = b1[u] - b0[u]; }); if (Object.keys(q).length || (d.ab || '').startsWith('p_')) st.eot.push({ u: c.uid, d: q }); }
   }
   for (let l = 0; l < 3; l++) {
     if (fxOn(st, l, 'champion')) { recompute(st); const all = st.board[l][0].concat(st.board[l][1]).filter(c => c.revealed); if (all.length) { const m = Math.max(...all.map(c => c.pow)), x = pick(st, all.filter(c => c.pow === m)); x.buff += L(st, l).n || 2; log(st, { k: 'locfx', id: st.locs[l].id, l, uid: x.uid }); } } // Arena de los Campeones
