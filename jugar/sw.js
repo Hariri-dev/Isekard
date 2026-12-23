@@ -3,8 +3,8 @@
    - Imágenes, fuentes y sonidos: se guardan la primera vez y después se usan desde el móvil, sin volver a pedirlos.
    - Página, código y estilos: se pide la versión de internet; si no hay red, tarda más de 6 segundos o GitHub responde con un error,
      se usa la última copia guardada.
-   Si cambias una imagen de img/ o art/ y quieres que todos la vuelvan a descargar, sube el número de CAJA (isekard-v6…). */
-const CAJA = 'isekard-v5';
+   Si cambias una imagen de img/ o art/ y quieres que todos la vuelvan a descargar, sube el número de CAJA (isekard-v14…). */
+const CAJA = 'isekard-v14';
 const FIJO = /\.(png|jpe?g|webp|gif|svg|ico|woff2?|ttf|otf|mp3|ogg|wav)$/i;
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CAJA).map(k => caches.delete(k)))).then(() => self.clients.claim())));

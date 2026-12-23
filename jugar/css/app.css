@@ -885,7 +885,7 @@ h1, h2, h3, .tt, .play-btn, .mode-btn, .plate, .lname, .up-txt, .cq-head h2, .cl
 .ld-ring .b { fill: none; stroke: #b79cff; stroke-width: 2; stroke-dasharray: 60 22; opacity: .7; transform-origin: 100px 100px; animation: ldspin 6s linear infinite reverse; }
 .ld-ring .s { fill: #fff; stroke: #150d33; stroke-width: 4; stroke-linejoin: round; transform-origin: 100px 100px; animation: ldpulse 1.6s ease-in-out infinite; } .ld-ring .g { fill: #ffd76a; stroke: #150d33; stroke-width: 3; }
 .ld-name { font: italic 700 clamp(40px, 9vw, 72px)/1 'Bonum', Georgia, serif; letter-spacing: 1px; color: #ffe9a8; text-shadow: 0 4px 0 #6a3a9a, 0 8px 22px rgba(0, 0, 0, .5); }
-.ld-bar { width: min(320px, 70vw); height: 10px; border-radius: 6px; background: rgba(255, 255, 255, .14); border: 1.5px solid rgba(255, 255, 255, .28); overflow: hidden; } .ld-bar i { display: block; height: 100%; width: 100%; border-radius: 6px; background: linear-gradient(90deg, #ff8fc0, #ffd76a); transform-origin: 0 50%; animation: ldbar 6s cubic-bezier(.1, .7, .2, 1) both; } #loader.out .ld-bar i { animation: none; transform: scaleX(1); }
+.ld-bar { width: min(320px, 70vw); height: 10px; border-radius: 6px; background: rgba(255, 255, 255, .14); border: 1.5px solid rgba(255, 255, 255, .28); overflow: hidden; } .ld-bar i { display: block; height: 100%; width: 100%; border-radius: 6px; background: linear-gradient(90deg, #ff8fc0, #ffd76a); transform-origin: 0 50%; animation: ldbar 4.4s cubic-bezier(.3, .35, .35, 1) both; } #loader.out .ld-bar i { animation: none; transform: scaleX(1); }
 .ld-txt { font: 600 15px 'Gillius', system-ui, sans-serif; opacity: .85; min-height: 20px; }
 @keyframes ldspin { to { transform: rotate(360deg); } } @keyframes ldpulse { 50% { transform: scale(1.08); } } @keyframes ldbar { from { transform: scaleX(.04); } to { transform: scaleX(.94); } }
 @media (prefers-reduced-motion: reduce) { .ld-ring .a, .ld-ring .b, .ld-ring .s { animation: none; } }
@@ -2351,3 +2351,35 @@ html.vfx-low .loc.cv-zone-rev { animation-duration: .5s; }
 /* instalar el juego desde la página web (?instalar=1) */
 .ins-ov { position: fixed; inset: 0; z-index: 390; display: grid; place-items: center; padding: 16px; background: rgba(8, 4, 30, .82); } .ins-box { width: min(420px, 100%); box-sizing: border-box; display: grid; justify-items: center; gap: 12px; padding: 26px 22px; text-align: center; border-radius: 20px; background: linear-gradient(#33237e, #170c45); border: 2px solid #ffd76a; box-shadow: 0 18px 50px rgba(0, 0, 0, .6); }
 .ins-box img { width: 112px; height: 112px; } .ins-box h2 { margin: 0; font-size: 26px; line-height: 1.2; } .ins-box p { margin: 0 0 4px; font: 500 16px/1.45 var(--f); } .ins-box .btn { width: 100%; }
+
+/* color del símbolo del gremio: el propio símbolo en cada color */
+.g-form .g-pick.gscol .g-pk { position: relative; width: 56px; height: 56px; padding: 3px; } .g-form .g-pick.gscol .g-pk b { position: absolute; right: 2px; bottom: 2px; width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; background: #fff; color: #241a4a; }
+
+/* fondos de gremio: muestra apaisada para que se vea la ilustración */
+.g-form .g-pick.gdbgs { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); } .g-form .g-pick.gdbgs .g-pk { height: 92px; }
+
+/* ---------- modos siempre abiertos: tormenta de maná, duelo del altar, reino triple y arena de guardianes ---------- */
+.md-loc3 { display: flex; justify-content: center; gap: 10px; width: 100%; } .md-loc { position: relative; width: min(30%, 150px); aspect-ratio: 1.5; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 2px color-mix(in srgb, var(--e2) 70%, transparent), 0 8px 18px rgba(4,1,22,.5); } .md-loc > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#evScreen .ev-body > p.sub { margin: 0; text-align: center; max-width: 46ch; line-height: 1.45; }
+.gua { display: block; border-radius: 50%; background: radial-gradient(circle at 35% 28%, var(--g2), var(--g1) 72%); box-shadow: 0 0 0 2.5px #150d33, 0 0 0 4.5px var(--g2); padding: 9%; box-sizing: border-box; } .gua svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.gua.mini { flex: none; width: clamp(24px, 4.4vh, 40px); height: clamp(24px, 4.4vh, 40px); padding: 3px; box-shadow: 0 0 0 1.5px #150d33, 0 0 0 3px var(--g2); }
+.gua-chip { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px 4px 5px; border-radius: 999px; background: rgba(10,5,40,.72); cursor: pointer; pointer-events: auto; white-space: nowrap; font-size: 1.15em; vertical-align: middle; } .gua-chip.riv { display: flex; width: max-content; margin: 4px 0 0 auto; }
+.gua.go { animation: guaGo .9s ease-out; } @keyframes guaGo { 0% { transform: scale(1); } 25% { transform: scale(1.55) rotate(-8deg); filter: brightness(1.5) drop-shadow(0 0 12px var(--g2)); } 100% { transform: scale(1); } }
+.gua-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; } .gua-c { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 10px; border-radius: 14px; border: 2px solid rgba(255,255,255,.16); background: linear-gradient(180deg, color-mix(in srgb, var(--g1) 34%, #1c1050), rgba(15,8,52,.85)); color: #fff; font: inherit; cursor: pointer; text-align: center; transition: translate .15s, border-color .15s; } .gua-c:hover { translate: 0 -3px; } .gua-c:focus-visible { outline: 3px solid #fff; outline-offset: 2px; } .gua-c.on { border-color: var(--g2); box-shadow: 0 0 22px color-mix(in srgb, var(--g2) 45%, transparent); }
+.gua-c .gua { width: 74px; height: 74px; } .gua-c b { font-size: 17px; } .gua-c small { font-size: 12.5px; line-height: 1.35; opacity: .92; }
+.cube.nosnap { visibility: hidden; } .md-sc { display: inline-flex; align-items: baseline; gap: 3px; padding: 2px 9px; border-radius: 999px; background: rgba(10,5,40,.72); color: #ffd0a8; font-weight: 800; white-space: nowrap; } .md-sc b { font-size: 1.5em; color: #fff; } .md-sc.riv { color: #a8d8ff; }
+.locw.altar { filter: drop-shadow(0 4px 0 #0a0624) drop-shadow(0 0 16px #7ae8ff); } .locw.altar::before { background: linear-gradient(#e0fbff, #3ab8f0); }
+.md-altarb { position: absolute; left: -3%; top: -7%; z-index: 3; display: flex; align-items: center; gap: 3px; padding: 1px 8px 1px 4px; border-radius: 999px; background: #150d33; border: 1.5px solid #7ae8ff; color: #d8fbff; font: 900 clamp(10px, calc(var(--lh, 80px) * .15), 17px)/1.2 var(--f-par, var(--f)); pointer-events: none; white-space: nowrap; } .md-altarb svg { width: 1.25em; height: 1.25em; }
+.md-pt { position: absolute; left: 50%; top: 50%; z-index: 12; font: 900 clamp(24px, 5vh, 46px)/1 var(--f-tit, var(--f)); color: #ffd98a; -webkit-text-stroke: 5px #150d33; paint-order: stroke fill; pointer-events: none; animation: mdPt 1.5s ease-out both; } .md-pt.riv { color: #8fd0ff; } .md-pt.big { font-size: clamp(34px, 7.5vh, 68px); }
+@keyframes mdPt { 0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; } 22% { transform: translate(-50%, -50%) scale(1.25); opacity: 1; } 65% { transform: translate(-50%, -62%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -120%) scale(.9); opacity: 0; } }
+.md-fin { display: block; margin-top: 16px; font-size: 18px; }
+@media (max-width: 560px) { .gua-grid { grid-template-columns: repeat(2, 1fr); gap: 9px; } .gua-c { padding: 10px 7px; } .gua-c .gua { width: 58px; height: 58px; } .gua-c b { font-size: 15px; } }
+@media (prefers-reduced-motion: reduce) { .gua.go { animation: none; } .md-pt { animation-duration: .01s; animation-delay: 1.2s; } }
+.ev-head:has(+ .ev-body) { text-align: center; } #evScreen .ov-why .md-fin, .ov-why .md-fin, .ovm-why .md-fin { display: block; color: #ffe2a0; }
+#evScreen .ev-head:has(+ .ev-body) { width: min(720px, 100%); box-sizing: border-box; align-self: center; } #evScreen .ev-head:has(+ .ev-body) p { margin: 0 auto; }
+.mbox.over > .ov-why:has(.md-fin) { flex: none; min-height: 84px; }
+/* emblemas de los modos (img/modos) */
+.emb-img { width: 100%; height: 100%; object-fit: contain; display: block; } .gm-emb { width: 142px; height: 142px; filter: drop-shadow(0 6px 10px rgba(8,3,30,.5)); } .gm-emb .emb-acc { position: absolute; inset: 0; width: 100%; height: 100%; } .ev-hero .gm-emb { width: 186px; height: 186px; }
+@media (max-width: 760px) { .gm-emb { width: 90px; height: 90px; } .ev-hero .gm-emb { width: 132px; height: 132px; } }
+@media (max-height: 520px) and (orientation: landscape) { .gm-emb { width: 80px; height: 80px; } }
+.gm-art .gm-badge { top: auto; right: auto; bottom: -2px; left: -2px; }

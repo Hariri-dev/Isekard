@@ -24,6 +24,34 @@ function newGame(deck0, deck1, seed) {
   [deck0, deck1].forEach((d, s) => { st.decks[s] = shuffle(st, d.map(id => mkCard(st, id, s))); for (let i = 0; i < 3; i++) draw(st, s); });
   return st;
 }
+/* ---------- MODOS DE JUEGO CON REGLAS PROPIAS (st.md) ----------
+   Se llama justo después de newGame y antes del primer startTurn:
+   - tormenta: pocos turnos, energía al azar (la misma para los dos), se roban 2 cartas por turno y no hay OMEN
+   - santuario: carrera de puntos. Al acabar cada turno, cada ubicación da 1 punto a quien la va ganando y el altar da 3; el altar cambia de sitio cada turno y cada OMEN le suma 1
+   - triple: las tres ubicaciones son la misma y se ven desde el turno 1
+   - arena: cada jugador lleva un guardián con un poder que actúa solo */
+const GUARDIANES = ['dragon', 'hada', 'golem', 'zorro', 'capitana', 'bruja'];
+const TRIPLE_NO = ['none', 'no_play', 'late_lock', 'turn7', 'void', 'swap3', 'energy']; // ubicaciones que repetidas tres veces no funcionan o no hacen nada
+const triplePool = () => LOCATIONS.filter(l => !TRIPLE_NO.includes(l.fx));
+function setMode(st, md) { if (!md || !md.k) return st; st.md = md.k; const num = (v, d, lo, hi) => (isFinite(+v) && +v >= lo && +v <= hi ? Math.round(+v) : d);
+  const sinFx = fx => { const used = st.locs.map(l => l.id); st.locs.forEach((l, i) => { if (fx.includes(LOCBYID[l.id].fx)) { const o = pick(st, LOCATIONS.filter(x => !fx.includes(x.fx) && !used.includes(x.id))); if (o) { used.push(o.id); st.locs[i] = { id: o.id, revealed: false }; } } }); };
+  if (st.md === 'tormenta') { st.maxTurn = num(md.turnos, 3, 3, 5); st.noSnap = true; st.xdraw = 1; sinFx(['turn7', 'late_lock']); st.ene = Array.from({ length: st.maxTurn }, (_, i) => 3 + 2 * i + Math.floor(rnd(st) * 3)); draw(st, 0); draw(st, 1); }
+  else if (st.md === 'santuario') { st.maxTurn = num(md.turnos, 8, 5, 10); st.meta = num(md.puntos, 14, 6, 40); st.pts = [0, 0]; st.altar = -1; st.altarV = 3; sinFx(['turn7', 'late_lock']); }
+  else if (st.md === 'triple') { const L0 = triplePool(), lo = L0.find(l => l.id === md.loc) || pick(st, L0); if (lo) st.locs = [0, 1, 2].map(() => ({ id: lo.id, revealed: false })); }
+  else if (st.md === 'arena') st.gua = [0, 1].map(s => (md.gua && GUARDIANES.includes(md.gua[s]) ? md.gua[s] : pick(st, GUARDIANES)));
+  return st; }
+// poderes de los guardianes: unos actúan al empezar el turno y otros al terminarlo. st.gfx apunta lo que ha pasado para que la pantalla lo enseñe
+function guardStart(st) { st.gfx = []; if (!st.gua) return; for (let s = 0; s < 2; s++) { const g = st.gua[s], T = st.turn;
+  if (g === 'dragon' && T >= 5) { st.energy[s] += 1; st.gfx.push({ s, g }); }
+  if (g === 'hada' && (T === 2 || T === 4) && st.decks[s].length && st.hands[s].length < MAXHAND) { draw(st, s); st.gfx.push({ s, g }); }
+  if (g === 'zorro' && (T === 2 || T === 4)) { const h = shuffle(st, st.hands[s].filter(c => costOf(st, c) > 0)).slice(0, 2); h.forEach(x => x.costMod -= 1); if (h.length) st.gfx.push({ s, g, u: h[0].uid }); }
+  if (g === 'capitana' && T === 5) { const o = [0, 1, 2].filter(l => st.board[l][s].length < cap(st, l)); if (o.length) { const gap = l => locPower(st, l, s) - locPower(st, l, 1 - s), l = o.reduce((a, b) => (gap(b) < gap(a) ? b : a)), t = summon(st, s, l, 4); if (t) st.gfx.push({ s, g, u: t.uid }); } } } }
+function guardEnd(st) { if (!st.gua) return; st.gfx = []; const vis = s => allCards(st).filter(c => c.owner === s && c.revealed); for (let s = 0; s < 2; s++) { const g = st.gua[s];
+  if (g === 'golem' && st.turn % 2 === 0) { const m = vis(s); if (m.length) { const x = m.reduce((a, b) => (b.pow < a.pow ? b : a)); x.buff += 1; st.gfx.push({ s, g, u: x.uid }); } }
+  if (g === 'bruja' && (st.turn === 3 || st.turn === 5)) { const f = vis(1 - s); if (f.length) { const x = f.reduce((a, b) => (b.pow > a.pow ? b : a)); x.buff -= 2; st.gfx.push({ s, g, u: x.uid }); } } } recompute(st); }
+// duelo del altar: reparto de puntos al final del turno. st.gan = [ubicación, bando, puntos]
+function scoreTurn(st) { if (!st.pts) return; st.gan = []; for (let l = 0; l < 3; l++) { if (!st.locs[l].revealed) continue; const w = locWinner(st, l); if (w < 0) continue; const v = l === st.altar ? st.altarV : 1; st.pts[w] += v; st.gan.push([l, w, v]); } }
+const isOver = st => st.turn >= st.maxTurn || !!(st.pts && Math.max(st.pts[0], st.pts[1]) >= st.meta && st.pts[0] !== st.pts[1]);
 function draw(st, s, n = 1) { for (let i = 0; i < n; i++) { if (!st.decks[s].length || st.hands[s].length >= MAXHAND) return; st.hands[s].push(st.decks[s].shift()); } }
 const L = (st, l) => LOCBYID[st.locs[l].id];
 const fxOn = (st, l, fx) => st.locs[l].revealed && L(st, l).fx === fx;
@@ -131,6 +159,7 @@ function locWinner(st, l) { // -1 empate
   return (a > b) !== inv ? 0 : 1;
 }
 function standing(st) { // quién va ganando
+  if (st.pts && st.pts[0] !== st.pts[1]) return st.pts[0] > st.pts[1] ? 0 : 1; // duelo del altar: mandan los puntos
   const w = [0, 0]; for (let l = 0; l < 3; l++) { const x = locWinner(st, l); if (x >= 0) w[x]++; }
   if (w[0] !== w[1]) return w[0] > w[1] ? 0 : 1;
   const t0 = totalPower(st, 0), t1 = totalPower(st, 1);
@@ -341,7 +370,7 @@ function endOfTurn(st) { st.eot = [];
   for (let l = 0; l < 3; l++) if (fxOn(st, l, 'grow_all')) { let hit = 0; st.board[l].forEach(side => side.forEach(c => { if (c.revealed) { c.buff += 1; hit++; } })); if (hit) log(st, { k: 'locfx', id: st.locs[l].id, l }); }
   st.played = [];
   if (st.turn === 3 && [0, 1, 2].some(l => fxOn(st, l, 'swap3'))) { const h = st.hands[0]; st.hands[0] = st.hands[1]; st.hands[1] = h; st.hands.forEach((a, s) => a.forEach(x => x.owner = s)); const l = [0, 1, 2].find(k => fxOn(st, k, 'swap3')); log(st, { k: 'locfx', id: st.locs[l].id, l }); st.swapped = st.turn; } // Grieta Dimensional: al TERMINAR el turno 3 los jugadores se cambian las manos
-  recompute(st);
+  recompute(st); guardEnd(st); scoreTurn(st);
 }
 function revealLocation(st, l) {
   if (l < 0 || l > 2 || st.locs[l].revealed) return;
@@ -363,15 +392,17 @@ function locOnReveal(st, l) { const lo = L(st, l);
 }
 function startTurn(st) {
   st.turn++;
+  if (st.md === 'triple' && st.turn === 1) for (let l = 0; l < 3; l++) revealLocation(st, l);
   if (st.turn <= 3) revealLocation(st, st.turn - 1);
   for (let s = 0; s < 2; s++) {
-    draw(st, s);
+    draw(st, s); if (st.xdraw) draw(st, s, st.xdraw);
     const oasis = [0, 1, 2].some(l => fxOn(st, l, 'energy') && st.locs[l].revTurn < st.turn) ? 1 : 0; // el turno en que se revela no da energía: el turno 1 siempre es 1
-    st.energy[s] = st.turn + st.bonus[s] + oasis + (st.fast || 0); st.bonus[s] = 0; // st.fast: energía extra por turno en el modo de partida rápida
+    st.energy[s] = (st.ene ? st.ene[Math.min(st.turn, st.ene.length) - 1] : st.turn) + st.bonus[s] + oasis + (st.fast || 0); st.bonus[s] = 0; // st.fast: energía extra por turno en el modo de partida rápida
   }
   if (st.cafe && st.turn >= 5) st.stake = Math.min(8, st.stake * 2); // café de apuestas: la apuesta se dobla sola al terminar los turnos 4 y 5 (y otra vez al acabar la partida)
+  if (st.pts) { if (st.pend > 0) st.altarV += st.pend; const o = [0, 1, 2].filter(l => st.locs[l].revealed && l !== st.altar); if (o.length) st.altar = pick(st, o); st.gan = []; } // el altar cambia de ubicación cada turno; cada OMEN del turno anterior le suma 1 punto
   while (st.pend > 0) { st.stake = Math.min(8, st.stake * 2); st.pend--; } // un OMEN lanzado el turno anterior dobla los cubos ahora, al pasar de ronda
-  recompute(st);
+  recompute(st); guardStart(st); recompute(st);
 }
 /* CUBOS EN JUEGO (como en Marvel Snap):
    - la partida empieza valiendo 1 cubo y, si se juega hasta el final, vale el doble (2);
@@ -379,7 +410,7 @@ function startTurn(st) {
    - un OMEN lanzado en el último turno cuenta si la partida se termina.
    Así: sin OMEN 1 (retirada) o 2 (final); con un OMEN 2 o 4; con los dos OMEN 4 u 8. */
 function allIn(st, s) { if (st.over || st.allin) return false; st.allin = true; st.pend = Math.max(st.pend || 0, 3); return true; } // café de apuestas: la apuesta sube al máximo (8 veces) al pasar de turno
-function snap(st, s) { if (st.snapped[s] || st.over) return false; st.snapped[s] = true; st.pend = (st.pend || 0) + 1; return true; }
+function snap(st, s) { if (st.snapped[s] || st.over || st.noSnap) return false; st.snapped[s] = true; st.pend = (st.pend || 0) + 1; return true; }
 function finalStake(st) { return Math.min(8, st.stake * Math.pow(2, (st.pend || 0) + 1)); } // lo que valdrá la partida si se juega hasta el final
 function result(st) {
   if (st.retreat >= 0) return { winner: 1 - st.retreat, cubes: st.stake, retreat: true };
@@ -394,7 +425,7 @@ function evalState(st, s) {
   for (let l = 0; l < 3; l++) {
     let diff = locPower(st, l, s) - locPower(st, l, 1 - s);
     if (fxOn(st, l, 'inverse')) diff = -diff;
-    v += Math.tanh(diff / 5) * 10 + diff * 0.15;
+    v += Math.tanh(diff / 5) * (st.pts && l === st.altar ? 18 : 10) + diff * 0.15;
   }
   // valor de cartas que crecerán
   const left = st.maxTurn - st.turn;
@@ -425,17 +456,17 @@ function aiPlan(st, s = 1, noise = 1.2) {
     if (lose.length) moveCard(st, s, c.uid, lose.reduce((a, b) => gap(b) < gap(a) ? b : a)); }
 }
 function aiWantsSnap(st, s = 1) {
-  if (st.snapped[s] || st.turn < 3 || st.over) return false;
+  if (st.snapped[s] || st.turn < 3 || st.over || st.noSnap) return false;
   const v = evalState(structuredClone(st), s);
   return v > 14 + (6 - st.turn) * 2 && Math.random() < 0.7;
 }
 function aiWantsRetreat(st, s = 1) {
-  if (st.turn < st.maxTurn - 1 || finalStake(st) < 4) return false;
+  if (st.pts || st.noSnap || st.turn < st.maxTurn - 1 || finalStake(st) < 4) return false;
   return evalState(structuredClone(st), s) < -18;
 }
 
 const canPlayAny = (st, s, c) => [0, 1, 2].some(l => canPlay(st, s, c, l));
-const API = { canMoveCard, moveCard, canPlayAny, newGame, draw, canPlay, play, unplay, costOf, revealCard, revealOrder, endOfTurn, startTurn, recompute, locPower, totalPower, locWinner, standing, result, aiPlan, snap, allIn, finalStake, aiWantsSnap, aiWantsRetreat, cap, locked, findCard, D, L, allCards };
+const API = { setMode, isOver, GUARDIANES, triplePool, canMoveCard, moveCard, canPlayAny, newGame, draw, canPlay, play, unplay, costOf, revealCard, revealOrder, endOfTurn, startTurn, recompute, locPower, totalPower, locWinner, standing, result, aiPlan, snap, allIn, finalStake, aiWantsSnap, aiWantsRetreat, cap, locked, findCard, D, L, allCards };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else G.ENG = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 
